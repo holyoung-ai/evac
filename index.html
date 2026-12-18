@@ -51,7 +51,7 @@ const items=[
 ['雨衣',160,1,'防雨 · 隔绝污水','M28 22Q40-6 52 22L70 31V58L58 52V73H22V52L10 58V31Z M28 22L40 33L52 22M40 33V73','#deb04e'],
 ['睡袋',820,6,'每日额外恢复 16 体力','M19 16Q40 0 61 16V66Q40 80 19 66Z M19 24H61M19 37H61M19 50H61M19 62H61','#94a777'],
 ['收音机',590,1,'接收情报 · 码头撤离','M20 28L53 3M7 28H73V69H7Z M14 36h28v25H14Z M50 39H66M50 47H66M54 57H62','#baa889'],
-['净水器',850,2,'每晚少消耗 20 水分','M31 5H49V19H56V60H48V74H32V60H24V19H31Z M24 29H56M24 49H56','#71aba6'],
+['净水器',850,2,'每晚少消耗 12 水分','M31 5H49V19H56V60H48V74H32V60H24V19H31Z M24 29H56M24 49H56','#71aba6'],
 ['手电筒',130,.6,'照明 · 探索地下通道','M12 59L42 29V17L55 4L76 25L63 38H51L21 68Z M42 17L63 38M31 41L40 50','#d5bd78'],
 ['工具箱',980,8,'维修 · 码头撤离','M28 24V14H52V24M7 24H73V67H7Z M7 42H73M20 36h8v13h-8ZM52 36h8v13h-8Z','#be754e'],
 ['望远镜',360,1.2,'远距离观察','M13 53L22 15H34L37 29H43L46 15H58L67 53H45L42 41H38L35 53ZM35 56A13 13 0 1 1 9 56A13 13 0 1 1 35 56ZM71 56A13 13 0 1 1 45 56A13 13 0 1 1 71 56Z','#91a79c'],
@@ -62,7 +62,7 @@ const cost=()=>q.reduce((v,n,i)=>v+n*items[i][1],0),kg=()=>+q.reduce((v,n,i)=>v+
 let toastTimer
 function add(i,n){
 if(n>0){
-let [name,price,weight]=items[i],short=cost()+price-3000,over=+(kg()+weight-30).toFixed(2),errors=[]
+let [name,price,weight]=items[i],short=cost()+price-2700,over=+(kg()+weight-26).toFixed(2),errors=[]
 if(i>=5&&q[i])errors.push('已在背包中，限带一件')
 else{
 if(short>0)errors.push('余额不足，还差 '+short+' 元')
@@ -81,26 +81,29 @@ q[i]+=n
 let y=document.querySelector?.('.grid')?.scrollTop||0;render();if(y)document.querySelector('.grid').scrollTop=y}
 function btn(t,f,d=false,c=''){return '<button class="'+c+'" onclick="'+f+'" '+(d?'disabled':'')+'>'+t+'</button>'}
 function bar(t,n,m=100,u=''){return '<div class=row>'+t+'<b data-now="'+n+'">'+n+' / '+m+u+'</b></div><div class=bar><div style="width:'+100*n/m+'%;background:'+(n<25&&day?'#ef7755':'')+'"></div></div>'}
-function shop(){return '<div><div id="purchaseNotice" role="status" aria-live="polite" hidden></div><div class=tabs>'+['全部','食品','医疗','装备'].map((t,i)=>btn(t,'tab='+i+';render()',false,tab==i?'active':'')).join('')+'</div><div class=grid>'+items.map(([t,p,w,h,path,c],i)=>tab&&tab!=(i<3?1:i<5?2:3)?'':`<div class=item><svg viewBox="0 0 80 80"><path d="${path}" stroke="#101917" stroke-width="3" fill="${c}" fill-rule="evenodd" stroke-linejoin="round"/></svg><div class=row><strong>${t}</strong><small>${w}kg</small></div><small>${h}</small><div class=row><b>¥${p}</b>${btn('−','add('+i+',-1)',!q[i])}${q[i]}${btn('+','add('+i+',1)',false,(i>=5&&q[i])||cost()+p>3000||kg()+w>30.001?'limited':'')}</div></div>`).join('')+'</div></div><aside><div class=row><strong>'+jobs[job][0]+'</strong>'+btn('换身份','page=2;intro=true;render()')+'</div>'+supplies()+''+bar('余额',3000-cost(),3000,' 元')+bar('负重',kg(),30,' kg')+'<div class=shop>'+items.map(([t],i)=>q[i]?'<div class=row>'+t+'<small>× '+q[i]+'</small></div>':'').join('')+'</div><hr><div class=row>'+btn('清空背包','reset()',!cost())+'</div>'+btn('封包出发　→','start()',!cost(),'full cta')+'<p>14 天内前进 10 段到达北站。也可携带收音机和工具箱，第 12 天起在第 7～9 段可乘船。装备可重复使用。</p></aside>'}
+function shop(){return '<div><div id="purchaseNotice" role="status" aria-live="polite" hidden></div><div class=tabs>'+['全部','食品','医疗','装备'].map((t,i)=>btn(t,'tab='+i+';render()',false,tab==i?'active':'')).join('')+'</div><div class=grid>'+items.map(([t,p,w,h,path,c],i)=>tab&&tab!=(i<3?1:i<5?2:3)?'':`<div class=item><svg viewBox="0 0 80 80"><path d="${path}" stroke="#101917" stroke-width="3" fill="${c}" fill-rule="evenodd" stroke-linejoin="round"/></svg><div class=row><strong>${t}</strong><small>${w}kg</small></div><small>${h}</small><div class=row><b>¥${p}</b>${btn('−','add('+i+',-1)',!q[i])}${q[i]}${btn('+','add('+i+',1)',false,(i>=5&&q[i])||cost()+p>2700||kg()+w>26.001?'limited':'')}</div></div>`).join('')+'</div></div><aside><div class=row><strong>'+jobs[job][0]+'</strong>'+btn('换身份','page=2;intro=true;render()')+'</div>'+supplies()+''+bar('余额',2700-cost(),2700,' 元')+bar('负重',kg(),26,' kg')+'<div class=shop>'+items.map(([t],i)=>q[i]?'<div class=row>'+t+'<small>× '+q[i]+'</small></div>':'').join('')+'</div><hr><div class=row>'+btn('清空背包','reset()',!cost())+'</div>'+btn('封包出发　→','start()',!cost(),'full cta')+'<p>14 天内前进 10 段到达北站。也可携带收音机和工具箱，第 12 天起在第 7～9 段可乘船。渡船需一份罐头。工具可能损坏。</p></aside>'}
 const names=['生命','饱腹','水分','体力','精神']
 const events=[["封锁的药房","卷帘门卡在半空，柜台上还有一只急救包。","撬开卷帘门","门只抬起半米，刚够你拖出柜台下的药箱。","需5 得3","钻过碎玻璃","玻璃划开了手臂。你抓起药箱，从后门撤了出去。","血-18 得3"],["地铁停电","站台尽头传来滴水声，黑暗里有一台售货机。","照亮站台","光柱扫到断轨，你绕过缺口，在售货机下捡到一瓶水。","需10 得0","摸黑前进","你一脚踏空，膝盖磕在铁轨上。","血-21"],["血污街口","雨水冲开街上的血污，几罐食物卡在排水口。巷口的丧尸正朝这边蹒跚走来。","穿雨衣收集","雨衣挡住飞溅的污血，你捞出了密封完好的罐头。","需6 得1","冒雨冲过去","排水口的铁皮割破小腿，污血渗进伤口。","血-16 染"],["求救频段","有人在附近投放了补给。楼顶的信号灯忽明忽暗。","接收坐标","坐标指向楼顶。空投箱里还剩一罐饮料。","需8 得4","逐层搜楼","爬到第九层才找到空投，箱底还压着一罐饮料。","力-30 得4"],["废弃车库","一辆货车堵住了出口，驾驶室里放着巧克力。","松开手刹","你松开卡死的拉线，从驾驶室拿走了巧克力。","需11 得2","用力推车","货车终于滑开，你的两条胳膊还在发抖。","力-25"],["冷库捷径","冷库另一头通往主街，墙上结满了冰霜。","裹住睡袋穿行","睡袋隔住冷气。出口旁有箱肉罐头。","需7 得1","忍受严寒","门把手冻住了，你用肩膀撞了好几次才出去。","力-28"],["污染水井","井边有人用红漆写着「别喝」。只剩这一个取水点。","过滤井水","滤芯拦住泥沙，你灌满了空瓶。","需9 得0","放弃取水继续走","下一处水源已经干涸，整条路都没有树荫。","水-20"],["桥下的脚步","桥洞里有个药箱。身后传来一瘸一拐的脚步声，腐臭味越来越浓。","照向声源","光里是一只拖着断腿的丧尸。你绕到桥墩后取回药箱。","需10 得3","顶着恐惧前进","那阵脚步声一直跟到桥头，你没敢回头。","心-26"],["积水隧道","污水漫到腰间，一只补给箱漂了过来。","裹好雨衣打捞","你裹紧雨衣把箱子推上台阶，里面有瓶饮料。","需6 得4","涉水穿过","水下的钢筋划破脚踝，脏水灌进鞋里。","血-20 染"],["失控的警报","防盗警报响彻街区。橱窗后摆着最后几瓶水。","拆掉警报","警报停了。你趁尸群转身取走橱窗里的水。","需11 得0","捂耳跑过","尸群循声涌来，最后一只几乎抓住你的衣领。","心-24"],["铁门之后","路口被铁门拦住。门旁的小卖部还有存货。","撬开侧门","锁扣弹开，小卖部货架上还有肉罐头。","需5 得1","翻越铁门","你把背包吊过门顶，又攀了上去。","力-26"],["疏散警报","人群突然奔逃，没有人知道危险来自哪里。","收听避难指引","广播引你走进地下避难所，值班员递来一块巧克力。","需8 得2","跟随人群","人群冲散了路障。等你站稳，身边已经有人被踩倒。","心-30"],["旧电影院","最后一排散落着几盒零食。你踩到一只空纸杯，前排几颗低垂的脑袋突然抬了起来。","照亮座位","你照见过道里的断腿丧尸，从后排取走零食。","需10 得2","摸黑穿过放映厅","一只手从座椅底下擦过你的鞋面。","心-18"],["坏掉的货梯","楼梯间被堵死了，运货电梯停在两层之间。","修好控制箱","货梯落到仓储层，门外堆着应急口粮。","需11 得1","沿缆绳爬下","下到井底，你的手指几乎握不住绳子了。","力-32"],["天台水箱","一群鸽子从水箱边惊飞。水面漂着一层灰。","过滤箱里的水","你从水箱中层抽水，过滤后装瓶。","需9 得0","顶着烈日赶路","露天连廊没有遮挡，汗把衣领浸透了。","水-22"],["风口","两栋楼之间的风卷着碎玻璃，路中央躺着一只药箱。","用睡袋挡住碎片","碎片扎进睡袋外层，你护着药箱冲了过去。","需7 得3","冲过风口","一片玻璃擦过手臂，袖口很快洇红了。","血-14"],["最后的电台","志愿者正在广播新的热食领取点。刚念到街名，远处的尸吼就盖过了广播声。","锁定频率","你赶上最后一批发放，领到一罐午餐肉。","需8 得1","空腹赶路","补给点已经关门，你空着肚子绕了两个街区。","食-20"],["泡沫街","灭火泡沫淹没了路口，里面混着刺鼻的黑油。","罩住口鼻穿行","你拉紧雨帽穿过泡沫，从消防车旁拿了瓶饮料。","需6 得4","绕上高架桥","上桥的扶梯停了，你背着包爬了六层台阶。","力-23"],["废弃救护车","救护车的后门被撞瘪了。隔着车窗，你看见一名丧尸被绑在担架上，手腕上的束带已经磨断了一根。","撬开后门","你把门撬开一条缝，钩出了门边的急救包。","需5 得3","挤过破窗","担架突然翻倒。你抱着药包退出时被碎玻璃划伤。","血-13 得3"],["天桥塌方","桥的另一头有人用手台指挥行人绕行。","接听绕行指引","指挥员带你绕到临时水站，志愿者递来一瓶水。","需8 得0","跟着脚印攀爬","脚印通向断桥，你沿着检修梯才爬回路面。","力-29"],["积灰的面包房","后厨里堆满了没来得及运出的干粮，卷门断了电。","接通备用电源","卷门升起，送货架上还有没拆封的罐头。","需11 得1","饿着肚子离开","街角的面包店也空了。你白跑了两条街。","食-24"],["防空洞","墙上的疏散箭头被血迹遮住了。身后的铁门被尸群撞得向内凸起。","辨认最新的粉笔印","新箭头指向值班室，桌上还摆着一罐饮料。","需10 得4","摸索出口","你走了两次回头路，才从通风井爬出来。","力-24"],["热浪","便利店只剩半桶浑水。玻璃外的柏油路已经发软。","净化桶装水","过滤完最后一瓶水时，桶里的水也见底了。","需9 得0","穿过暴晒的街道","鞋底快被晒软了，你一路都在流汗。","水-24"],["倒刺围栏","一辆补给车翻在铁网后面，网下勉强能钻过一个人。","铺平睡袋滑过","睡袋压住了倒刺，你从车厢里拖出一罐肉。","需7 得1","贴地钻过","铁刺上沾着腐肉，划破了你的背。","血-15 染"],["风雨操场","校门口的急救帐篷正在被暴雨撕碎。","冒雨抢救物资","你顶着雨拆下急救箱，帐篷随即被风掀翻。","需6 得3","在看台下等待雨停","雨声盖住了脚步声。你直到丧尸撞上护栏才发现它。","心-20"],["自助储物柜","一排储物柜倒在出口前，柜缝里飘出可可香。","借力挪动柜子","柜门弹开，一块巧克力掉在脚边。","需5 得2","徒手搬开","柜子倒下，后面的柜子也跟着倒了。你只好再搬一次。","力-27"],["迷雾中的汽笛","雾里传来三声短鸣。你分不清是警报还是补给船。","联系船员","船员把一罐肉抛上了岸，随后消失在雾里。","需8 得1","独自沿岸走","雾里不断传来落水声，你没看清是谁。","心-24"],["断裂的水管","脏水在低处汇成一汪浅池，远处传来犬吠。","装满净水壶","你赶在犬群冲到之前滤满一瓶水。","需9 得0","快速离开","你沿河堤跑了半公里才甩掉野狗，嗓子干得发痛。","水-17"],["维修棚","一辆满载饮料的三轮车卡住了棚门。","拆下前轮","前轮卸下，车筐里滚出一瓶饮料。","需11 得4","推车开路","车轮卡在沟里，你只能把整辆车抬起来。","力-30"],["废弃病房","窗帘后隐约有个人影，药柜就在旁边。","照亮帘子后面","帘后只是一件白大褂。药柜底层还有急救包。","需10 得3","屏住呼吸走过","帘子擦过你的后颈，你一路跑出了病区。","心-23"],["灰烬大道","炉灰像雪一样飘落，路旁有一箱密封食品。","拉紧兜帽搬走食品","你护住眼睛，从灰烬里捡回一罐密封食品。","需6 得1","穿过滚烫的灰尘","热浪逼得你绕行，嘴唇干裂出血。","水-19"],["结霜的清晨","避难所外冻了一夜，志愿者正在给排队的人发糖。","裹紧睡袋排队","你熬过了寒风，领到最后一块巧克力。","需7 得2","空腹离开","为了赶路，你错过了早饭。","食-17"],["窄巷","两辆报废汽车之间只留下一道锋利的缝隙。","撬开车门拓宽通道","车门被撑开了。副驾驶脚边有一瓶没开封的水。","需5 得0","侧身挤过去","外翻的铁皮划破腰侧，你捂着伤口挤了出去。","血-16"],["断电的水站","供水泵的皮带脱落了，水箱里还有余水。","装回皮带","水泵重新转动，你接到了第一瓶清水。","需11 得0","忍着口渴出发","下一处供水点也停了，直到日落你都没找到水。","水-26"],["旧书店","儿童区的地板塌了，下面露出一条幽暗的通道。","探查地窖","地窖里藏着店主的应急罐头，后门直通街口。","需10 得1","翻过书架","书架摇晃得厉害，你分两趟才把背包运过去。","力-21"],["暗号","街角的扩音器一直重复六位数字，附近有一处救援仓。","对照广播解码","六位数正好是药柜密码。你取走了急救包。","需8 得3","放弃救援仓","扩音器忽然开始播放求救录音，你一路都能听见。","心-15"],["汽修店的灯","一名修车师傅被压在千斤顶下。外面的铁门快撑不住了。","帮他抬起底盘","他一瘸一拐地走了，临走记下了你的背包颜色。","停 力-20 心8 续0","从后门穿过","你赶在门倒下前冲出巷子，身后还传来敲击声。","心-12"],["母女的背包","小女孩攥着一张车票。母亲问你能不能匀一口水。","留下一瓶水","母亲在车票背面画了一条近路，约你过两天见。","付0 续1 心10","指给她们水站方向","两人向你点头，沿路牌走远了。","力-4"],["屋顶白旗","隔壁屋顶的幸存者正向楼下招手。楼梯里满是血脚印。","拉起两楼间的绳梯","你把人一个个拉过来。领头的女孩说要去找辆车。","停 力-16 续2","沿消防梯撤走","锈死的梯子只放下一半，你落地时扭了脚。","血-8"],["犬舍","一只搜救犬被牵引绳缠住，嘴里叼着空饭盆。","留一罐肉并解开绳子","它吃完便往北跑，跑几步又回头等你。","付1 续3 心9","解开绳子就走","它冲进了巷子。你从另一条街绕开狗叫声。","力-7"],["路边换物","一名守夜人把水摆在窗台，指了指你包上的红十字。","用急救包交换","他把两瓶封好的水递了出来。","付3 得0 得0","帮他搬路障","你们把冰柜推到门前。他送了你一瓶水。","停 力-14 得0"],["药房冷柜","值班室只剩一把钥匙。摇摇欲坠的屋顶下有两排柜子。","打开红色铁柜","你带走急救包，没来得及躲开落下的石膏。","得3 血-6","开员工储物柜","抽屉里有块巧克力，还有一张一家三口的合影。","得2 心-5"],["盲区","一排丧尸堵住出口。路边有辆还能发动的摩托车。","发动空车引开它们","引擎声把尸群带向下坡，你趁机冲过了封锁线。","快 力-17 水-8","贴墙穿过车底","一双赤脚停在你脸旁，许久才离开。","心-16"],["地下泵房","水正往下灌。门后有人拍打铁皮，通道尽头也有亮光。","折回去拧开阀门","水退了。获救的工人分给你一份口粮。","停 得1 心12 力-12","向亮处游","污水浸透了擦伤的手掌，你爬上对岸。","血-9 染"],["隔离岗","栏杆落着，岗亭里只剩一名疲惫的护士。","替她守半天门","她终于睡了一觉。交班时，她替你清理了伤口。","停 治 血18 力-8","走外侧检查道","你跟着隔离带走完了整个操场。","水-11"],["拐角小店","货架开始倾斜，伸手只够拿一样东西。","拿高处的罐头","你踮脚取下罐头，躲开了倒下的货架。","得1 力-8","捡滚过来的饮料","你踢开碎玻璃，捡起一瓶能量饮料。","得4"],["雨夜前的抉择","天快黑了，前方的涵洞还有积水。路边停着一辆空巴士。","趟水走涵洞","水比想象中深，你把背包举过头顶才走出来。","力-14","封好巴士车门","你在最后一排睡了一觉，醒时雨停了。","停 力34 心7"],["钟楼","钟声快响了。楼下的丧尸已经堵住了西街。","爬上去卡住钟摆","你保住了安静的街道，还在钟楼找到守夜人的水。","力-16 得0","等钟响后向东跑","尸群涌向钟楼，东边两条街都空了。","快 力-20 心-15"],["熟悉的扳手","修车师傅从皮卡里探出头，认出了你的背包。","搭一段顺风车","他把你送到前方路口，还替你搬下了背包。","快 车","借他的工具开仓库","他帮你撬开仓门，找出两罐肉。","得1 得1"],["车票背面","那对母女等在地图标记的路口，身边停着一辆手推车。","走她们标的近路","一扇不起眼的门通向下一条街的出口。","快","护送她们去集合点","母亲把领到的水和糖分给了你。","得0 得2 心8"],["白旗车队","一辆系着白旗的货车停在你身边，车窗里是屋顶上的女孩。","坐进驾驶室","她把你载过拥堵的两段路。","快 车","跟车队去领物资","你帮忙卸货，分到了水和药。","得0 得3"],["红色项圈","搜救犬回来了。它在两扇门之间跑来跑去。","跟它去厨房","它拱开柜门，露出两罐肉。","得1 得1","打开医务室","它刨了刨床底，那里藏着一只急救包。","得3 心12"],["候车室","广播要求所有人保持安静。一个孩子正在抽泣。","递给他巧克力","孩子安静下来，父亲递给你一瓶水。","付2 得0 心8","陪他画画","你们在地上画了一列火车。","心10"],["站台缺口","一面护栏松了，值班员正在找人搭把手。","帮忙扶稳护栏","护栏重新焊牢。值班员分给你一份盒装罐头。","力-22 得1","转移到二楼","你避开了缺口，却听了一整天撞门声。","心-9"],["行李寄存处","一只无人认领的箱子正在震动。","打开检查","一台闹钟在响。你关了闹钟，收好旁边的水。","得0 心-8","把箱子移到室外","站里安静了，你的肩膀却酸得厉害。","力-10"],["检票口","工作人员在发放最后一批物资，每人只能挑一样。","排左边的队","你领到一瓶水。","得0","排右边的队","你领到一罐肉。","得1"],["水房","水龙头只剩一线水流。","留下排队","轮到你时刚好装满一瓶。","得0","找个座位","你靠着墙睡了一小会儿。","力20"],["站长室","电台断断续续，站长正手写乘客名单。","帮忙登记","名单上出现了你熟悉的名字。","心15","搬运电池","电台恢复供电，站长送给你一块巧克力。","力-16 得2"],["月台雨棚","棚顶漏雨，长椅只剩一半能坐。","把座位让给老人","老人从包里翻出一瓶饮料塞给你。","得4","修补雨棚","你们用塑料布堵住了破洞。","力-12 心12"]]
 const danger=[["路障收费","两个人用铁链拦住巷口。其中一个盯着你的背包，另一个正回头看远处的尸群。","5","趁他们分神掀开路障","铁链落地，下坡的货车借势冲过来。司机把你拉上副座。","快 车 心12","铁链缠住了脚。等你挣脱，他们已经踹断了背包搭扣。","血-24 丢 停","举起双手，等待放行","他们只拿走最外面的一件东西就放了行。","丢","两个人各挑了一件，才肯让路。","丢 丢"],["假巡逻队","三个人戴着印有救援队字样的袖标。领头人的袖标戴反了。","8","当众要求核对呼号","对方答不上来，转身就跑。获救的司机捎了你一程。","快 车 得0","没人站到你身边。你被推倒在地，直到天黑才敢出来。","血-18 心-12 停","低头跟着人群走","他们收走一样东西，在你手背上盖了章。","丢","走到下一道岗，你又被收了一次。","丢 丢"],["楼梯间的刀光","一个男人把刀抵在邻居背后。他的同伙还没注意到你。","10","冲进楼道，大声喊人","邻居们开门把两人吓跑了。住户带你穿过内院，还分了些吃的。","快 得1 心12","只有你一个人出声。你挡了一刀，退到防火门后。","血-27 停","退到楼下","脚步声停在你留下的东西旁边。","丢","他们追到楼下又抢走一件东西。","丢 丢"],["被围的巴士","一辆巴士被劫匪围住。司机隔着挡风玻璃，朝车尾的应急门指了指。","5","从车尾帮乘客脱身","乘客一拥而出，司机从侧道带你离开，还把随车药箱交给你。","快 得3 心8","车门卡死。你挨了一棍，翻过护栏才甩掉他们。","血-22 力-8","从后排人群里悄悄退走","有人拉开了你的侧袋。你没有回头。","丢","你一路跑到下一站，才发现侧袋已经空了。","丢 丢"],["脚下的裂缝","混凝土地面突然下沉。断口另一边就是通往北面的高架。","10","沿裸露的横梁跨过去","你找到了结实的落脚点。高架一直通到两个街区外。","快 力-5 心10","横梁松脱。你跌回平台，脚踝迅速肿起。","血-24 停","退回主路","你丢下最碍事的东西，赶在路面塌陷前爬了上来。","丢","又一块路面垮了，你只好再减点重量。","丢 丢"],["燃烧的楼层","浓烟从楼梯井往上涌，墙上标着消防栓的位置。","11","打开消防栓，掩护人群撤退","水幕压住了火势。消防员带你走了应急通道，分给你水和口粮。","得0 得1 心15","阀门拧不动。热浪灼伤了手，你只得退回天台。","血-23 水-9 停","护住头脸，从外梯下楼","背包擦过灼热的栏杆，一件东西烧坏了。","丢","背包底部烧穿，两件东西掉进了火里。","丢 丢"],["暗流","过街涵洞的水位猛涨。一个小伙子挂在隔离网上，快撑不住了。","6","抓紧护栏，拉他一把","他爬上岸，带你抄近路去他家，分给你两份干粮。","快 得1 得1","你被卷进水里，手掌让污水中的铁丝划破了。","血-15 染 停","先顾自己，上岸再说","你甩掉了被水拖住的东西。","丢","侧袋被冲走，主袋也灌了水。","丢 丢"],["失控的吊篮","清洗大楼的吊篮悬在半空，工人拼命指向地面的控制箱。","11","试着把吊篮降下来","吊篮平稳落地。工人打开员工通道，把午餐和水塞给了你。","得0 得1 心13","吊篮砸在墙面，飞溅的玻璃割伤了你的肩。","血-21 心-10","贴墙从脚手架下撤走","钢钩扯住背包。你放弃一件东西才脱身。","丢","又一块玻璃砸下，你护住脑袋，没能护住包。","丢 丢"],["校车里的哭声","校车侧翻在路边。一只小手从座位缝隙里伸了出来。尸群还在街尾。","5","抬起变形的座椅","孩子冲进母亲怀里。她让你坐上撤退的面包车。","快 车 心22","座椅突然回弹，压伤了手。你退到隔壁楼里等尸群散去。","血-19 停 心-10","在路边找人接应","巡逻队接手了救援。你把留给孩子的东西交给队员。","丢 心5","等你带人回来，车里空了，留下的东西也没了。","丢 心-9"],["临时手术室","诊所里只剩一名护士。她请你帮忙按住一个正在挣扎的伤员。","3","留下来协助处置","伤员平静下来。护士为你处理旧伤，还送了你一包药。","治 血26 得3 心8","伤员突然翻身，你的手背被沾血的针头划破。","血-10 染 心-12","在门口帮忙，随后离开","护士接过东西，指给你最近的出口。","丢","身后传来哭声。你没敢再回去。","丢 心-10"],["走散的兄妹","男孩说妹妹藏在商场的游乐区。里面已经停电，他不敢一个人进去。","10","陪他进商场","你在滑梯下找到了妹妹。兄妹俩带你穿过员工通道，路过一间小卖部。","快 得0 得2 心14","黑暗里突然伸出一双手。你护着男孩退回门口，后背撞上玻璃。","血-20 停","让男孩在路牌下等救援","男孩拿着你给的东西，坐在路牌下。","丢","你走出很远，还能听到他叫妹妹的名字。","丢 心-12"],["被困的电台","屋顶上有人挥舞红布，喇叭里的求救声正把尸群引过来。","8","设法和楼顶的人取得联系","喇叭终于静了。楼顶垂下一只补给袋，里面有水和食物。","得0 得1 心14","对方没听懂你的意思，反而把音量调得更高。你被困了一夜。","停 心-22 水-12","从远处引开丧尸","你扔出的东西砸在铁门上，响声把尸群引向街尾，你趁机通过。","丢","第一下太轻，你又扔了一件。","丢 丢"],["候车厅的扒手","有人借着拥挤割开旅客的背包。旁边的同伙正盯着你。","10","叫来站警，拦住两人","失主追回了行李，分给你水和口粮。","得0 得1 心12","同伙把你推下台阶，抢走了一件东西。","血-21 丢","抱紧背包离开人群","你躲过了刀刃，外袋却已经被划开。","丢","两人一左一右，把外袋掏了个空。","丢 丢"],["站台踩踏","有人喊丧尸进站了。人流把一个孩子挤到了月台边缘。","5","挤进人群把孩子拉回来","你和孩子被拉回安全线。家长拿来了急救包和水。","得0 得3 心15","人群又向前涌了一步，你被挤在护栏上。","血-25 心-9","挣脱背带，往墙边靠","你拉回背包，掉在地上的东西已被踩碎。","丢","两件东西滚下了站台。","丢 丢"],["配电室冒烟","候车室的灯一排排熄灭，备用电源还没启动。","11","跟值班员去抢修","灯重新亮了。值班员把自己的晚饭和水分给你。","得0 得1 心16","配电箱突然迸出火花，你被灼伤。","血-23","跟人群撤到大厅","拥挤中你丢了一件东西。","丢","你在黑暗中被撞倒，散落的东西没能全部找回。","丢 丢"],["检票员的求救","值班员被倒下的闸机压住了腿。附近的旅客还在往前挤。","5","顶起闸机","他终于抽出了腿。医护人员也替你换药，留下一份口粮。","治 血22 得1","闸机再次滑落，砸伤了你的手腕。","血-21","去叫站警","站警带着担架赶来，接过你留下的物资。","丢","救援人员来得太晚。你没再拿回留下的东西。","丢 心-10"]]
 let pending=[],station=[],special=[],normal=[],dates=[],road=[],rail=[]
 function draw(pool){return pool.splice(Math.floor(Math.random()*pool.length),1)[0]}
 function start(){
-sound.fx('radio');run={eaten:[0,0,0,0,0],bold:0,record:0,streak:0,heals:0,low:100,lost:[],known:db.recipes.length,pack:q.slice(),money:3000-cost(),weight:kg(),count:0,risk:0,help:0,used:q.map(()=>0),impact:[],built:[],fever:0,dry:0,hungry:0}
+sound.fx('radio');run={eaten:[0,0,0,0,0],bold:0,record:0,streak:0,heals:0,low:100,lost:[],known:db.recipes.length,pack:q.slice(),money:2700-cost(),weight:kg(),count:0,risk:0,help:0,used:q.map(()=>0),impact:[],built:[],fever:0,dry:0,hungry:0}
  day=1;pending=[];normal=events.slice(0,36);special=events.slice(36,48);station=events.slice(52)
- dates=[1,3,5,8,11];if(Math.random()<.5)dates.push(13)
+ dates=[1,3,5,7,9,11,13]
  dates=dates.map(d=>d+Math.floor(Math.random()*2))
  for(let b of brief)if(b.truth!==2){if(b.id===4)dates[1]=7-b.from;if(b.id===5)dates[2]=b.from}
+ let extra=[1,2,7,8,9,10,11,12,13,14].filter(d=>!dates.includes(d));let count=6+Math.floor(Math.random()*3);if(count===6)dates.pop();if(count===8)dates.push(draw(extra));dates.sort((a,b)=>a-b)
  rail=danger.slice(12);road=[]
  let groups=[0,4,8].map(n=>danger.slice(n,n+4))
- for(let z=0;z<2;z++){let order=groups.slice();while(order.length)road.push(draw(draw(order)))}
+ for(let z=0;z<3;z++){let order=groups.slice();while(order.length)road.push(draw(draw(order)))}
  if(brief.some(b=>b.id===5&&b.truth!==2)){let ix=road.findIndex(x=>danger.indexOf(x)<4);[road[ix],road[2]]=[road[2],road[ix]]}
  next()
 }
 function next(){workshop=""
 let due=pending.findIndex(x=>x.day<=day)
+if(!rail.length)rail=danger.slice(12)
+if(!station.length)station=events.slice(52)
 if(active(4))e=horde
 else if(dates.includes(day))e=pos>=10?(active(5)?rail.splice(rail.indexOf(danger[12]),1)[0]:draw(rail)):road.shift()
 else if(pos>=10)e=draw(station)
@@ -118,12 +121,14 @@ function odds(k){
 let tool=crisis()?Number(e[2]):need(option(0)[2])
 let fitness=(a[0]*.22+a[1]*.12+a[2]*.16+a[3]*.3+a[4]*.2-60)/220
 let support=(active(8)&&!q[10]?-.1:0)+(q[scout(k)]?.07:0)+(job===3&&crisis()&&k===0?.09:0)+(job===4&&q[8]?.07:0)+(tool>=0&&q[tool]?0.14:0)+(q[10]&&tool!==10?.025:0)+(q[7]&&k===2?.09:0)
-return Math.max(.14,Math.min(.91,(crisis()?(k===0?.43:.76):.55)+fitness+support-(ill?.12:0)-(kg()>23&&job!==0?.05:0)))
+return Math.max(.14,Math.min(.91,(crisis()?(k===0?.43:.76):.55)+fitness+support-(a[4]<30&&k===0?.13:0)-(ill?.12:0)-(kg()>23&&job!==0?.05:0)))
 }
 function resolveChoice(k){
 let roll=Math.random(),chance=odds(k)
 if(e===horde&&k===0&&roll>chance)return [e[2],'车轮被卡住了。你翻过围栏，摔伤手臂。','血-16 力-9 停']
 if(crisis()){
+if(ambush()&&k===2)return [option(k)[0],'趁他们低头捡东西，你挤上了一辆货车。','快 车 丢半']
+if(ambush()&&k===3)return roll<odds(0)?[option(k)[0],'你指向远处逼近的尸群。头目犹豫了一下，挥手放行。','心-8']:[option(k)[0],'头目嫌你拖延时间，一拳打倒了你，搜走了两件东西。','血-14 丢 丢 停']
 if(k===1&&roll<chance*.78){
 let n=danger.indexOf(e)
 if(n>=12)return [e[8],'你护住了背包，缩在角落熬到秩序恢复。','力-5 心-4']
@@ -161,7 +166,7 @@ const news=[
 ['高温预警',3,5,'高温还将持续，多处供水点已排起长队。','水分额外消耗 7'],
 ['强降雨',4,6,'雨带正向北城移动，低洼路段可能积水。','无雨衣会受凉，集雨器可补水'],
 ['寒潮南下',5,7,'北郊已出现霜冻，冷空气正往市区推进。','无睡袋时更饿，休息效果下降'],
-['水源污染',2,4,'市民反映自来水有异味，水厂正在排查。','净水器的节水量从 20 降到 8'],
+['水源污染',2,4,'市民反映自来水有异味，水厂正在排查。','净水器的节水量从 12 降到 6'],
 ['尸群迁徙',3,3,'城南监控拍到大批丧尸沿公路北上。','出现尸群拦路事件'],
 ['公路劫匪',5,5,'多名司机称，有人在主干道拦车索要物资。','当天的突发事件为劫匪遭遇'],
 ['医院失守',4,7,'市医院已失联，药品配送被迫中断。','沿途拾取的急救包被替换为能量饮料'],
@@ -193,16 +198,16 @@ let [name,,,msg,effect]=news[id]
 if(id===9&&truth===1)effect='只查验第 14 天到站者，额外消耗 15 体力，不提前封关'
 return name+' · '+['准确','部分准确','失实'][truth]+'　'+(truth===2?'消息未兑现':spanDay(from,to)+'，'+effect+(day<from?'（本局未到该日）':''))
 })}
-function signal(){return active(11)&&q[8]&&pos>=6}
+function signal(){return !run.called&&active(11)&&q[8]&&pos>=6}
 function gate(){return active(9)&&brief.some(b=>b.id===9&&b.truth===0)}
 function street(){
 let lines=brief.filter(b=>active(b.id)).map(b=>b.id===9?(gate()?'北站第13夜封关':'北站第14天加查，仍可进站'):news[b.id][0])
 return lines.length?'<div class="street">现场 · '+lines.join(' / ')+'</div>':''}
 function radioExit(){
 if(!signal()||end||review||night)return
-hit(8);finish('你报出路口编号，救援机从大楼背后转了出来。耳机里只剩一句：“看见你了。”',true,'空中救援')}
+hit(8);if(!attempt(2))return;finish('你报出路口编号，救援机从大楼背后转了出来。耳机里只剩一句：“看见你了。”',true,'空中救援')}
 const horde=['穿城的尸潮','尸群把整条街填满了。你看见一辆摇摇欲坠的广告车，旁边有一道窄梯。','引开尸群穿过街口','广告车顺坡滑下，撞响了警报。你冲过两条街。','快 力-13','沿梯子爬上屋顶','你沿屋顶绕过了尸群，手还在发抖。','力-11 心-8']
-const recipes=[[6,9,'集雨器','雨天每晚补回 15 水分'],[6,7,'防潮铺位','免受寒潮与潮湿影响，睡眠多恢复 4 体力'],[8,10,'求救信标','第 11 天起在第 8 段以后呼叫直升机'],[5,11,'破拆工具','第 10 天起在第 7～9 段开启维修隧道'],[5,10,'探路杆','步行少消耗 4 体力']]
+const recipes=[[6,9,'集雨器','雨天每晚补回 15 水分'],[6,7,'防潮铺位','免受寒潮与潮湿影响，睡眠多恢复 4 体力'],[8,10,'求救信标','第 12 天起在第 8 段起凭 40 体力呼叫直升机'],[5,11,'破拆工具','第 10 天起在第 7～9 段开启维修隧道'],[5,10,'探路杆','步行少消耗 4 体力']]
 const has=i=>run.built.includes(i)&&recipes[i].slice(0,2).every(j=>q[j])
 const requirements=['','','','完成首局','发现任意组合','成功撤离一次']
 function openJob(i){return i<3||i===3&&db.runs||i===4&&db.recipes.length||i===5&&db.wins}
@@ -225,10 +230,21 @@ return '<details '+(workshop?'open':'')+'><summary>组合装备　'+run.built.le
 function book(){return recipes.map(([x,y,t,h],i)=>db.recipes.includes(i)?'<div class=log>'+items[x][0]+' ＋ '+items[y][0]+' → '+t+' · '+h+'</div>':'').join('')}
 function alt(id){
 if(end||review||night||!day)return false
-return id===2?day>=11&&pos>=8&&has(2):day>=10&&pos>=7&&pos<10&&has(3)&&db.runs>=1}
-function leave(id){if(!alt(id))return
+return id===2?!run.called&&day>=12&&pos>=8&&a[3]>=40&&has(2):!run.collapsed&&day>=10&&pos>=7&&pos<10&&has(3)&&db.runs>=1}
+function attempt(id){
+let air=id===2
+if(air)run.called=true;else run.collapsed=true
+let chance=Math.min(.95,(air?.32:.48)+a[3]*.003+a[4]*.0015+(a[0]>=50?.08:0)+(air?q[5]:q[10])*.08-(ill?.12:0))
+if(Math.random()<chance)return true
+let title=air?'楼顶失守':'隧道坍塌'
+let story=air?'信标引来了尸群。你退回楼道，救援机已飞离城区。':'碎石堵住了检修口。你从通风井爬回原地。'
+let spent=Math.min(air?40:18,a[3]);change(3,-spent)
+e=[title,story];report='<b>'+title+'</b><div class="story">'+story+'</div><small>未前进 · 体力 −'+spent+'</small>'
+log.unshift('第'+day+'天 · '+title+' '+story+' 体力 −'+spent);run.impact.push(40);run.count++;review=true;sound.outcome(title+story);render();window.scrollTo(0,0);return false
+}
+function leave(id){if(!alt(id)||!attempt(id))return
 finish(id===2?'闪光穿过浓烟，直升机在楼顶放下绳梯。':'你撬开检修门，沿着隧道走到了封锁线外。',true,id===2?'空中救援':'维修隧道')}
-function exits(){return (active(11)?btn('回应救援机 · 收音机、至少 6 段','radioExit()',!signal(),'full cta'):'')+[2,3].map(i=>has(i)?btn(i===2?'呼叫直升机 · 第 11 天起，8 段以上':db.runs?'穿越隧道 · 第 10 天起，7～9 段':'维修隧道 · 完成首局后开放','leave('+i+')',!alt(i),'full'):'').join('')}
+function exits(){return (!run.called&&active(11)?btn('回应救援机 · 收音机、至少 6 段','radioExit()',!signal(),'full cta'):'')+[2,3].map(i=>has(i)&&!(i===2?run.called:run.collapsed)?btn(i===2?'呼叫直升机（仅一次）· 第 12 天起，至少 8 段、40 体力':db.runs?'穿越隧道 · 第 10 天起，7～9 段':'维修隧道 · 完成首局后开放','leave('+i+')',!alt(i),'full'):'').join('')}
 function inventory(arr){return arr.map((n,i)=>n?items[i][0]+' ×'+n:'').filter(Boolean).join('、')||'空'}
 function finish(s,w=false,route=''){
 if(end)return
@@ -275,7 +291,7 @@ function toolsBar(){return '<nav>'+['生存日志','生存手册'].map((t,i)=>'<
 function popup(i){
 let box=$('reader')
 $('readerTitle').textContent=i===2?'生存档案':i?'生存手册':'生存日志 · '+log.length
-$('readerText').innerHTML=i===2?records():i?broadcast()+'<hr><b>生存与急救</b><p>连续两夜水分为零、三夜饱腹为零或感染四夜未治都会致死。饥渴妨碍体力恢复，发烧加速脱水。</p><b>装备组合</b><p>夜间可搭配两件装备，丢失组件后组合失效。试试把照明和通信设备放在一起。</p>'+book():'<div>'+(log.map(l=>'<p>'+escapeText(l)+'</p>').join('')||'还没有行动记录。')+'</div>'
+$('readerText').innerHTML=i===2?records():i?broadcast()+'<hr><b>生存与急救</b><p>连续两夜水分为零、三夜饱腹为零或感染四夜未治都会致死。饥饿减半体力恢复，感染加剧饥渴。生命低于60时步行更累，精神低于30时冒险更难。第8夜起食水消耗逐渐增加。</p><b>撤离准备</b><p>空中救援和隧道突围各限一次，失败耗去当天。保持体力和精神，带撬棍守住楼顶或用手电照亮隧道。</p><b>装备组合</b><p>夜间可搭配两件装备，丢失组件后组合失效。试试把照明和通信设备放在一起。</p>'+book():'<div>'+(log.map(l=>'<p>'+escapeText(l)+'</p>').join('')||'还没有行动记录。')+'</div>'
 box.showModal();$('readerText').scrollTop=0}
 const medals={
 '命悬一线':['#ff8d79','M2 12H7L10 4L14 20L17 12H22M4 6Q8 0 12 6Q16 0 20 6'],
@@ -315,8 +331,8 @@ const awards=[
 ['候车室常客','路线','第 10 天或更早到站并等到发车',r=>won&&r==='北站列车'&&run.arrived&&run.arrived<=10,'票'],
 ['全员到齐','路线','累计用六种职业各成功撤离一次',()=>won&&db.jobs.length===5&&!db.jobs.includes(job),'六'],
 ['拆装达人','探索','累计发现全部五种装备组合',()=>run.known<5&&db.recipes.length===5,'⚙'],
-['精打细算','探索','出发时刚好花光 3000 元',()=>run.money===0,'¥'],
-['负重极限','探索','出发时刚好装满 30 kg',()=>run.weight===30,'满'],
+['精打细算','探索','出发时刚好花光 2700 元',()=>run.money===0,'¥'],
+['负重极限','探索','出发时刚好装满 26 kg',()=>run.weight===26,'满'],
 ['巧克力自由','探索','一局吃掉至少四块巧克力',()=>run.eaten[2]>=4,'甜'],
 ['一滴不剩','生还','缺水一夜后恢复水分并成功撤离',()=>won&&run.rehydrated,'滴'],
 ['绝处逢生','生还','生命值一度不超过 10，撤离时恢复到 40 以上',()=>won&&run.low<=10&&a[0]>=40,'↑'],
@@ -381,17 +397,19 @@ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card())}
 function summary(){return '<div class="poster">'+card()+'<div class="row">'+btn('保存图片','saveCard()',false,'cta')+btn('再来一局','replay()')+'</div><small id="cardmsg">'+(saved?'':'未能本地保存，请下载报告。')+'</small><details '+(run.summary.badges.length>6?'open':'')+'><summary>本局成就 '+run.summary.badges.length+' 枚 · 新获得 '+run.summary.fresh.length+' 枚</summary>'+run.summary.badges.map(n=>'<div class="medal got"><svg width="28" height="28">'+medalArt(n,2,2)+'</svg><div>'+n+'<br><small>'+awards.find(x=>x[0]===n)[2]+'</small></div><b>'+(run.summary.fresh.includes(n)?'新':'')+'</b></div>').join('')+'</details><details><summary>广播核实</summary>'+findings().map(t=>'<p>'+t+'</p>').join('')+'</details><details><summary>完整生存报告</summary>'+btn('下载文本','download(0)')+'<pre>'+escapeText(latest)+'</pre></details></div>'}
 let review=false,report=""
 function option(k){
+if(ambush()&&k>=2)return [k===2?'丢下半数补给搭车逃跑':'试着跟头目谈判','','']
 if(crisis())return [e[k?8:3],'','']
 if(k===2)return ['原地休整',pos===10?'你找了张空长椅，靠着背包歇了一阵。':'你退回安全处，等危险过去。','停 力30 心15']
 return e.slice(2+3*k,5+3*k)}
 function need(code){let m=code.match(/[需付](\d+)/);return m?Number(m[1]):-1}
-function choices(){return (crisis()?[0,1]:[0,1,2]).map(k=>{
+const ambush=()=>e===danger[0]
+function choices(){return (ambush()?[0,1,2,3]:crisis()?[0,1]:[0,1,2]).map(k=>{
 let [label,,code]=option(k),i=need(code)
-return btn(label+(i<0?'':'（'+(code.includes('付')?'交出':'需')+items[i][0]+'）'),'act('+k+')',i>=0&&!q[i],'full')
+return btn(label+(i<0?'':'（'+(code.includes('付')?'交出':'需')+items[i][0]+'）'),'act('+k+')',(ambush()&&k===2&&!q.slice(0,5).some(Boolean))||i>=0&&!q[i],'full')
 }).join('')}
 function act(k){
 if(review||night||end)return
-if(crisis()&&k>1)return
+if(crisis()&&k>1&&!ambush())return
 let [label,story,code]=resolveChoice(k),i=need(code)
 if(i>=0&&!q[i])return
 run.load=kg();run.count++;if(events.indexOf(e)>=48&&events.indexOf(e)<52)run.follow=true;if(scout(k)>=0)hit(scout(k))
@@ -407,7 +425,11 @@ for(let token of code.split(' ')){
 let c=token[0],n=Number(token.slice(1)),idx='血食水力心'.indexOf(c)
 if(idx===3&&n<0)effort-=n
 else if(idx>=0)change(idx,n)
-if(c==='丢'){
+if(token==='丢半'){
+let bag=q.slice(0,5).flatMap((v,j)=>Array(v).fill(j)),lost=Array(5).fill(0)
+for(let m=Math.ceil(bag.length/2);m>0;m--){let j=draw(bag);q[j]--;lost[j]++;run.lost.push(j)}
+lost.forEach((v,j)=>{if(v)changes.push(items[j][0]+' −'+v)})
+}else if(c==='丢'){
 let pool=q.flatMap((v,j)=>j<5&&v?[j]:[])
 if(!pool.length)pool=q.flatMap((v,j)=>v?[j]:[])
 if(pool.length){let lost=draw(pool);run.lost.push(lost);q[lost]--;changes.push(items[lost][0]+' −1')}
@@ -422,6 +444,7 @@ if(c==='治'&&ill){ill=0;changes.push('感染解除')}
 if(c==='续')pending.push({day:day+2,id:n})
 }
 if(walk&&!code.includes('车')){
+if(a[0]<60){effort+=5;changes.push("负伤赶路")}
 if(active(10)){effort+=q[13]?3:9;if(q[13])hit(13);changes.push(q[13]?'指南针缩短绕路':'断桥绕行')}
 if(active(8)&&!q[10]){effort+=6;changes.push('摸黑赶路')}
 }
@@ -441,9 +464,13 @@ story='医院断供，药箱里只剩能量饮料。'+(code.includes('血-')?'�
 if(active(7)&&a[0]>0){loot.push(0,1,3);changes.push('空投抵达');sound.fx('radio')}
 for(let n of new Set(loot)){
 let taken=0,total=loot.filter(x=>x===n).length
-while(taken<total&&kg()+items[n][2]<=30.001){q[n]++;taken++}
+while(taken<total&&kg()+items[n][2]<=26.001){q[n]++;taken++}
 if(taken&&run.lost.includes(n))run.recovered=true;if(taken)changes.push(items[n][0]+' +'+taken)
 if(taken<total)changes.push('超重，留下'+items[n][0]+' ×'+(total-taken))
+}
+let gear=crisis()?Number(e[2]):i
+if(!k&&[5,10,11].includes(gear)&&q[gear]&&Math.random()<(code.includes('血-')?.14:.035)){
+ q[gear]--;changes.push(items[gear][0]+'损坏')
 }
 changes.unshift(pos>old?'前进 '+(pos-old)+' 段':old===10?'留在北站':'未前进')
 a.forEach((x,j)=>{let v=x-before[j];if(v)changes.push(names[j]+(v>0?' +':' −')+Math.abs(v))})
@@ -467,7 +494,7 @@ if(db.jobs.length===6&&!db.badges.includes('全员到齐'))db.badges.push('全�
 if(db.routes.length===4&&!db.badges.includes('末日生存专家'))db.badges.push('末日生存专家')
 if(db.recipes.length===5&&!db.badges.includes('拆装达人'))db.badges.push('拆装达人')
 function choose(i){window.scrollTo(0,0);if(!openJob(i))return;job=i;intro=false;items[1][3]='饱腹 +'+(i===2?43:35);items[3][3]='生命 +'+(i===1?55:35)+' · 清除感染';render()}
-function supplies(){let f=(90+q[1]*(job===2?43:35)+10*q[2])/38,w=(90+40*q[0])/(q[9]?23:43);return '<div class="row ration"><span>食物约 '+f.toFixed(1)+' 天</span><span>水约 '+w.toFixed(1)+' 天</span></div>'}
+function supplies(){let f=(90+q[1]*(job===2?43:35)+10*q[2])/38,w=(90+40*q[0])/(q[9]?31:43);return '<div class="row ration"><span>食物约 '+f.toFixed(1)+' 天</span><span>水约 '+w.toFixed(1)+' 天</span></div>'}
 let night=false,intro=true
 function sleep(){
 if(!night||end)return
@@ -481,9 +508,11 @@ if(q[9]){hit(9);if(active(3))note('污染导致净水量下降')}
 if(weather()&&forecastId===1)hit(6)
 if(has(0)&&weather()&&forecastId===1)note('集雨器补水')
 let dry=run.dry,hungry=run.hungry,fever=ill&&run.fever
-let loss=[0,38+(cold?5:0),43-(q[9]?(active(3)?8:20):0)+(heat?7:0)+(fever?5:0)-(has(0)&&weather()&&forecastId===1?15:0),-(q[7]?23:7)+(wet?14:0)+(cold?12:0)+(hungry?6:0)+(dry?6:0)-(has(1)?4:0),20+(wet?4:0)]
-if(fever)note('感染发烧，额外失水')
-if(hungry||dry)note('虚弱，体力恢复减慢')
+let late=day<8?0:Math.ceil((day-7)/2)
+let loss=[0,38+late+(ill?3:0)+(cold?5:0),43+late-(q[9]?(active(3)?6:12):0)+(heat?7:0)+(ill?5:0)-(has(0)&&weather()&&forecastId===1?15:0),-(q[7]?23:7)+(wet?14:0)+(cold?12:0)+(dry?6:0)-(has(1)?4:0),20+(wet?4:0)]
+if(ill)note('感染加剧饥渴')
+if((hungry||a[1]<38)&&loss[3]<0)loss[3]=Math.ceil(loss[3]/2)
+if(hungry||dry||a[1]<38)note('虚弱，体力恢复减慢')
 for(let i=1;i<5;i++)change(i,-loss[i])
 run.fever=ill?run.fever+1:0
 run.dry=a[2]?0:dry+1;run.hungry=a[1]?0:hungry+1
@@ -501,20 +530,20 @@ if(!a[0])return finish('第 '+day+' 夜，你没能醒来。死因是'+cause+'�
 if(day===14&&pos<10&&gate())return finish('北站已于第 13 夜封关，你留在了警戒线外。',false,'北站封关')
 if(day===14)return pos>=10?finish('最后一扇车门合上时，尸群冲破了检票口。列车加速驶出北站，把一路追赶的丧尸甩在了身后。',true):finish('末班车已经开走。你离北站还差 '+(10-pos)+' 段。')
 day++;next()}
-function boat(){if(!review&&!night&&!end&&day>=12&&pos<10&&pos>=7&&q[8]&&q[11]){hit(8);hit(11);finish('你收到渡船的靠岸信号，赶在涨潮前修好了登船桥。渡船刚刚离岸，尸群就扑下了码头。天亮时，你在对岸看见了救援营地。',true,'渡船撤离')}}
+function boat(){if(!review&&!night&&!end&&day>=12&&pos<10&&pos>=7&&q[8]&&q[11]&&q[1]){hit(8);hit(11);q[1]--;finish('你用一罐肉换了船票。你收到渡船的靠岸信号，赶在涨潮前修好了登船桥。渡船刚刚离岸，尸群就扑下了码头。天亮时，你在对岸看见了救援营地。',true,'渡船撤离')}}
 function render(){
 document.body.className=intro?'intro':end&&!archive?'ending':day?'play':'buy'
 $('hero').innerHTML='<b>///　'+(intro?'北城紧急广播　 FM 97.6':!day?'出发前　 /　 物资采购':end?'生存报告':'第 '+day+' 天　 /　 14　 ·　 '+(review?'行动结算':night?'夜间补给':'白天行动'))+'</b><h1>'+(intro?'撤离':!day?'整理背包':end?won?'成功撤离':'撤离失败':night?'夜幕降临':e[0])+'</h1>'
 
 if(end){$('ui').innerHTML=summary();return}
 if(intro){
-let story=[['05:40　断电第三天','楼下的保安还穿着昨天那件制服。','他趴在挡风玻璃上，一口一口地咬着司机的手。<br>警报响了。整条街的丧尸都转过头来。'],['05:43　应急广播','“第十四夜，北站发车。”','你用红笔在地图上划了十段路。<br>楼下超市的卷帘门还没关死。你摸了摸口袋里的三千块钱，抓起背包。'],['05:45　出发之前','昨天，你还在上班。','']][page]
+let story=[['05:40　断电第三天','楼下的保安还穿着昨天那件制服。','他趴在挡风玻璃上，一口一口地咬着司机的手。<br>警报响了。整条街的丧尸都转过头来。'],['05:43　应急广播','“第十四夜，北站发车。”','你用红笔在地图上划了十段路。<br>楼下超市的卷帘门还没关死。你摸了摸口袋里的两千七百块钱，抓起背包。'],['05:45　出发之前','昨天，你还在上班。','']][page]
 $('ui').innerHTML='<article><b>'+story[0]+'</b><h2>'+story[1]+'</h2>'+(page<2?'<p>'+story[2]+'</p>'+(page===1?'<p>'+broadcast()+'</p>':'')+'<div class=row>'+btn('跳至身份选择','page=2;render();window.scrollTo(0,0)')+btn(page?'收起地图　→':'听广播　→','page++;render();window.scrollTo(0,0)',false,'cta')+'</div>':jobs.map(([t,h,l],i)=>openJob(i)?btn('<strong>'+t+'</strong>　<b>'+h+'</b><br><small>'+l+'</small>','choose('+i+')',false,'full'):btn(t+' · '+requirements[i]+'后解锁','',true,'full')).join(''))+'</article>';return}
 if(!day){$('ui').innerHTML=shop();$('hero').innerHTML+='<div class="bulletin">'+broadcast()+'</div>';return}
-let [,d]=e,able=day>=12&&pos<10&&pos>=7&&q[8]&&q[11]
+let [,d]=e,able=day>=12&&pos<10&&pos>=7&&q[8]&&q[11]&&q[1]
 let panel=review?report+btn('进入夜晚　→','enterNight()',false,'full cta'):night?
 '<div class="mealHint">'+(q.slice(0,5).some(Boolean)?'晚餐时间，点击下方物资进食、喝水或用药。':'今晚没有可用的补给。')+'</div><div class=food>'+items.slice(0,5).map(([t,,,h,path,c],i)=>btn('<svg aria-hidden="true" viewBox="0 0 80 80"><path d="'+path+'" fill="'+c+'" stroke="#161513" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/></svg><span>'+t+'</span><b>×'+q[i]+'</b>','use('+i+')',!q[i])).join('')+'</div>'+bench()+btn(day===14?'入睡并结算':'入睡　→','sleep()',false,'full cta'):
-street()+'<h2>'+d+'</h2><small>'+(crisis()?'突发事件':'选择今天的行动')+'</small>'+choices()+exits()+(pos===10?'':btn('码头撤离　·　第12天起，需 7～9 段、收音机和工具箱','boat()',!able,'full '+(able?'cta':'')))
+street()+'<h2>'+d+'</h2><small>'+(crisis()?'突发事件':'选择今天的行动')+'</small>'+choices()+exits()+(pos===10?'':btn('码头撤离　·　第12天起，需 7～9 段、收音机、工具箱和罐头','boat()',!able,'full '+(able?'cta':'')))
 $('ui').innerHTML=toolsBar()+'<div><article>'+panel+'</article></div><aside>'+bar(gate()&&pos<10?(day===14?'北站 · 已封关':'北站 · 第13夜截止'):'北站 · 第 14 夜发车',pos,10,' 段')+'<small>'+(pos>=10?'已抵达，等待发车':14-day+(night||review?0:1)<10-pos?'常规路线时间不足':'距北站还有 '+(10-pos)+' 段')+'</small><hr><div class=row>身体状态<b>'+([ill?(run.fever?'感染 '+run.fever+' 夜':'伤口感染'):'',run.dry?'脱水 '+run.dry+' 夜':'',run.hungry?'饥饿 '+run.hungry+' 夜':''].filter(Boolean).join(' · ')||'稳定')+'</b></div><div class=stats>'+names.map((t,i)=>'<div>'+bar('<span class=metric>'+statusIcon(i)+t+'</span>',a[i])+'</div>').join('')+'</div><hr><small>背包 '+kg()+' kg　'+items.map(([t],i)=>q[i]?(i<5&&!night?t+'×'+q[i]:i>=5?t:''):'').filter(Boolean).join(' · ')+'</small></aside>'}
 // Original score: slowly shifting fifths, distant bells, a low pulse and filtered rain.
 const sound=(()=>{

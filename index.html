@@ -158,18 +158,18 @@ let db={runs:0,wins:0,recipes:[],routes:[],history:[],badges:[]},saved=true
 try{let raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{saved=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(db));saved=true}catch{saved=false}}
 const news=[
-['高温预警',3,5,'酷暑持续，饮水需求上升','水分额外消耗 7'],
-['强降雨',4,6,'暴雨来袭，请备雨衣','无雨衣会受凉，集雨器可补水'],
-['寒潮南下',5,7,'气温骤降，注意保暖','无睡袋时更饿，休息效果下降'],
-['水源污染',2,4,'沿线取水点停用','净水器的节水量从 20 降到 8'],
-['尸群迁徙',3,3,'大批丧尸穿过北城','出现尸群拦路事件'],
-['公路劫匪',5,5,'武装团伙在干道设卡','当天的突发事件为劫匪遭遇'],
-['医院失守',4,7,'医疗补给告急，注意留药','沿途拾取的急救包被替换为能量饮料'],
-['救援空投',6,6,'傍晚投放食品和药品','行动后投放肉罐头、瓶装水和急救包，超重部分无法带走'],
-['应急电网瘫痪',2,5,'备用照明停用，带灯','无手电筒时行动判定降低，步行更费力'],
-['北站管制',9,14,'北站可能提前一晚停止进站','最迟第 13 天到站，末班车仍在第 14 夜发车'],
-['桥梁坍塌',6,8,'主桥封闭，步行需绕道','步行额外消耗 9 体力，带指南针降至 3'],
-['神秘频段',9,10,'有救援机回应无线电呼叫','携收音机抵达第 6 段，可在窗口期提前撤离']]
+['高温预警',3,5,'高温还将持续，多处供水点已排起长队。','水分额外消耗 7'],
+['强降雨',4,6,'雨带正向北城移动，低洼路段可能积水。','无雨衣会受凉，集雨器可补水'],
+['寒潮南下',5,7,'北郊已出现霜冻，冷空气正往市区推进。','无睡袋时更饿，休息效果下降'],
+['水源污染',2,4,'市民反映自来水有异味，水厂正在排查。','净水器的节水量从 20 降到 8'],
+['尸群迁徙',3,3,'城南监控拍到大批丧尸沿公路北上。','出现尸群拦路事件'],
+['公路劫匪',5,5,'多名司机称，有人在主干道拦车索要物资。','当天的突发事件为劫匪遭遇'],
+['医院失守',4,7,'市医院已失联，药品配送被迫中断。','沿途拾取的急救包被替换为能量饮料'],
+['救援空投',6,6,'救援队正装运食品和药品，计划向北城空投。','行动后投放肉罐头、瓶装水和急救包，超重部分无法带走'],
+['应急电网瘫痪',2,5,'部分街区的备用照明开始熄灭。','无手电筒时行动判定降低，步行更费力'],
+['北站管制',9,14,'北站人流激增，站方正考虑提前关闭入口。','最迟第 13 天到站，末班车仍在第 14 夜发车'],
+['桥梁坍塌',6,8,'主桥桥面出现裂缝，过往车辆已开始绕行。','步行额外消耗 9 体力，带指南针降至 3'],
+['神秘频段',9,10,'有幸存者称，用收音机听到了救援机的呼号。','携收音机抵达第 6 段，可在窗口期提前撤离']]
 let run,latest,workshop='',archive=false,brief=[],forecastId=-1
 function dispatch(id,roll=Math.random()){
 let [,from,to]=news[id],truth=roll<.7?0:roll<.9?1:2
@@ -187,7 +187,7 @@ tune()
 function active(id){return brief.some(b=>b.id===id&&b.truth!==2&&day>=b.from&&day<=b.to)}
 function weather(){return active(forecastId)}
 function spanDay(a,b){return '第'+a+(a===b?'':'–'+b)+'天'}
-function broadcast(){return '<b>FM 97.6　／　消息未经核实</b>'+brief.map(({id})=>{let [t,a,b,msg]=news[id];return '<span class="wire">'+spanDay(a,b)+' · '+t+'　'+msg+'</span>'}).join('')}
+function broadcast(){return '<b>FM 97.6　／　消息未经核实</b>'+brief.map(({id})=>{let msg=news[id][3];return '<span class="wire">'+msg+'</span>'}).join('')}
 function findings(){return brief.map(({id,truth,from,to})=>{
 let [name,,,msg,effect]=news[id]
 if(id===9&&truth===1)effect='只查验第 14 天到站者，额外消耗 15 体力，不提前封关'

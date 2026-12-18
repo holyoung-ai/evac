@@ -47,15 +47,15 @@ const items=[
 ['巧克力',25,.15,'精神 +25 · 饱腹 +10','M20 6h40v68H20Z M20 23h40M40 6v32M20 40l40-8v42H20Z','#c27959'],
 ['急救包',180,.7,'生命 +35 · 清除感染','M28 24V14H52V24M8 24H72V68H8Z M35 32h10v9h9v10h-9v9H35v-9h-9V41h9Z','#cc6751'],
 ['能量饮料',50,.45,'体力 +40','M25 9H55V71H25Z M25 16H55M25 64H55M44 22L31 43h9l-4 14 14-21H40Z','#d5b759'],
-['撬棍',210,3,'破门 · 清除障碍','M14 68L52 10Q66 3 70 22L63 25Q62 14 56 19L20 73Z','#b6bcb4'],
-['雨衣',160,1,'防雨 · 隔绝污水','M28 22Q40-6 52 22L70 31V58L58 52V73H22V52L10 58V31Z M28 22L40 33L52 22M40 33V73','#deb04e'],
+['撬棍',210,3,'破门 · 近战反击','M14 68L52 10Q66 3 70 22L63 25Q62 14 56 19L20 73Z','#b6bcb4'],
+['雨衣',160,1,'防雨 · 降低感染','M28 22Q40-6 52 22L70 31V58L58 52V73H22V52L10 58V31Z M28 22L40 33L52 22M40 33V73','#deb04e'],
 ['睡袋',820,6,'每日额外恢复 16 体力','M19 16Q40 0 61 16V66Q40 80 19 66Z M19 24H61M19 37H61M19 50H61M19 62H61','#94a777'],
 ['收音机',590,1,'接收情报 · 码头撤离','M20 28L53 3M7 28H73V69H7Z M14 36h28v25H14Z M50 39H66M50 47H66M54 57H62','#baa889'],
-['净水器',850,2,'每晚少消耗 12 水分','M31 5H49V19H56V60H48V74H32V60H24V19H31Z M24 29H56M24 49H56','#71aba6'],
+['净水器',650,2,'每晚少消耗 8 水分','M31 5H49V19H56V60H48V74H32V60H24V19H31Z M24 29H56M24 49H56','#71aba6'],
 ['手电筒',130,.6,'照明 · 探索地下通道','M12 59L42 29V17L55 4L76 25L63 38H51L21 68Z M42 17L63 38M31 41L40 50','#d5bd78'],
-['工具箱',980,8,'维修 · 码头撤离','M28 24V14H52V24M7 24H73V67H7Z M7 42H73M20 36h8v13h-8ZM52 36h8v13h-8Z','#be754e'],
-['望远镜',360,1.2,'远距离观察','M13 53L22 15H34L37 29H43L46 15H58L67 53H45L42 41H38L35 53ZM35 56A13 13 0 1 1 9 56A13 13 0 1 1 35 56ZM71 56A13 13 0 1 1 45 56A13 13 0 1 1 71 56Z','#91a79c'],
-['指南针',95,.2,'辨认方向','M34 14V6H46V14M69 43A29 29 0 1 1 11 43A29 29 0 1 1 69 43ZM49 23L46 46L31 63L34 40Z','#d0a76e']]
+['工具箱',750,5,'修泵 · 修理 · 渡船','M28 24V14H52V24M7 24H73V67H7Z M7 42H73M20 36h8v13h-8ZM52 36h8v13h-8Z','#be754e'],
+['望远镜',360,1.2,'侦察 · 绕开劫匪','M13 53L22 15H34L37 29H43L46 15H58L67 53H45L42 41H38L35 53ZM35 56A13 13 0 1 1 9 56A13 13 0 1 1 35 56ZM71 56A13 13 0 1 1 45 56A13 13 0 1 1 71 56Z','#91a79c'],
+['指南针',95,.2,'辨路 · 寻找捷径','M34 14V6H46V14M69 43A29 29 0 1 1 11 43A29 29 0 1 1 69 43ZM49 23L46 46L31 63L34 40Z','#d0a76e']]
 let q,tab,day,pos,a,deck,e,log,ill,end,won
 function reset(){workshop='';run=null;review=false;night=false;q=items.map(()=>0);tab=day=pos=ill=0;a=[100,90,90,100,90];log=[];end='';won=false;render()}
 const cost=()=>q.reduce((v,n,i)=>v+n*items[i][1],0),kg=()=>+q.reduce((v,n,i)=>v+n*items[i][2],0).toFixed(2)
@@ -121,7 +121,7 @@ function odds(k){
 let tool=crisis()?Number(e[2]):need(option(0)[2])
 let fitness=(a[0]*.22+a[1]*.12+a[2]*.16+a[3]*.3+a[4]*.2-60)/220
 let support=(active(8)&&!q[10]?-.1:0)+(q[scout(k)]?.07:0)+(job===3&&crisis()&&k===0?.09:0)+(job===4&&q[8]?.07:0)+(tool>=0&&q[tool]?0.14:0)+(q[10]&&tool!==10?.025:0)+(q[7]&&k===2?.09:0)
-return Math.max(.14,Math.min(.91,(crisis()?(k===0?.43:.76):.55)+fitness+support-(a[4]<30&&k===0?.13:0)-(ill?.12:0)-(kg()>23&&job!==0?.05:0)))
+return Math.max(.14,Math.min(.91,(crisis()?(k===0?.37:.76):.55)+fitness+support+(crisis()&&danger.indexOf(e)<4&&q[5]&&!k?.13:0)-(crisis()&&!k&&a[0]<40?.22:0)-(a[4]<30&&k===0?.13:0)-(ill?.12:0)-(kg()>23&&job!==0?.05:0)))
 }
 function resolveChoice(k){
 let roll=Math.random(),chance=odds(k)
@@ -129,7 +129,10 @@ if(e===horde&&k===0&&roll>chance)return [e[2],'车轮被卡住了。你翻过围
 if(crisis()){
 if(ambush()&&k===2)return [option(k)[0],'趁他们低头捡东西，你挤上了一辆货车。','快 车 丢半']
 if(ambush()&&k===3)return roll<odds(0)?[option(k)[0],'你指向远处逼近的尸群。头目犹豫了一下，挥手放行。','心-8']:[option(k)[0],'头目嫌你拖延时间，一拳打倒了你，搜走了两件东西。','血-14 丢 丢 停']
-if(k===1&&roll<chance*.78){
+if(k===4)return safePlan()
+if(!k&&danger.indexOf(e)<4&&q[5]&&roll<Math.min(.15,chance))return [e[3],'你用撬棍打落了对方的武器，趁乱带走一瓶水。','得0 心8']
+if(k===1&&roll>=chance*.81&&roll<chance*.81+.21&&pos<10)return [e[8],'你躲到天黑才敢出来，背包还在，今天没能赶路。','停 力15 心6']
+if(k===1&&roll<chance*.81){
 let n=danger.indexOf(e)
 if(n>=12)return [e[8],'你护住了背包，缩在角落熬到秩序恢复。','力-5 心-4']
 if(n<4&&roll<.19)return [e[8],'你混在撤退的人群里，搭上了最后一辆接驳车。','快 车']
@@ -138,6 +141,12 @@ if(n<8)return [e[8],'你退到安全处，重新扎紧背包。绕路耽搁了�
 return [e[8],'巡逻队接手了救援，领队递给你一瓶水，让你跟上队伍。','得0']
 }
 let idx=(k?9:4)+(roll<(k?.94:chance)?0:2)
+if(!k&&idx===6){
+ let bad=e[7],txt=e[6]
+ if(bad.includes('血-')&&Math.random()<.58){bad+=' 伤';txt+=' 伤口还在渗血。'}
+ if(!bad.includes('丢')&&Math.random()<.36){bad+=' 丢';txt+=' 混乱中背包也被扯开了。'}
+ return [e[3],txt,bad+' 力-6']
+}
 return [e[k?8:3],e[idx],e[idx+1]+(!k&&!e[idx+1].includes('车')?' 力-6':'')]
 }
 let [label,story,code]=option(k)
@@ -156,7 +165,7 @@ return [label,story,code]
 }
 function change(i,n){a[i]=Math.max(0,Math.min(100,a[i]+n))}
 function use(i){if(!night||!q[i]||end||i>4)return;
-log[0]+=" · "+items[i][0];hit(i);run.eaten[i]++;if(i===3)run.heals++;q[i]--;change([2,1,4,0,3][i],[40,job===2?43:35,25,job===1?55:35,40][i]);if(i==2)change(1,10);if(i==3){ill=0;run.fever=0}
+log[0]+=" · "+items[i][0];hit(i);run.eaten[i]++;if(i===3)run.heals++;q[i]--;change([2,1,4,0,3][i],[40,job===2?43:35,25,job===1?55:35,40][i]);if(i==2)change(1,10);if(i==3){run.bleed=0;ill=0;run.fever=0}
 render()}
 const key='evac.records.v2'
 let db={runs:0,wins:0,recipes:[],routes:[],history:[],badges:[]},saved=true
@@ -166,7 +175,7 @@ const news=[
 ['高温预警',3,5,'高温还将持续，多处供水点已排起长队。','水分额外消耗 7'],
 ['强降雨',4,6,'雨带正向北城移动，低洼路段可能积水。','无雨衣会受凉，集雨器可补水'],
 ['寒潮南下',5,7,'北郊已出现霜冻，冷空气正往市区推进。','无睡袋时更饿，休息效果下降'],
-['水源污染',2,4,'市民反映自来水有异味，水厂正在排查。','净水器的节水量从 12 降到 6'],
+['水源污染',2,4,'市民反映自来水有异味，水厂正在排查。','净水器的节水量从 8 降到 4'],
 ['尸群迁徙',3,3,'城南监控拍到大批丧尸沿公路北上。','出现尸群拦路事件'],
 ['公路劫匪',5,5,'多名司机称，有人在主干道拦车索要物资。','当天的突发事件为劫匪遭遇'],
 ['医院失守',4,7,'市医院已失联，药品配送被迫中断。','沿途拾取的急救包被替换为能量饮料'],
@@ -224,6 +233,11 @@ run.built.push(id);hit(x);hit(y)
 workshop=recipes[id][2]+' · '+recipes[id][3];note('组装'+recipes[id][2])
 if(!db.recipes.includes(id)){db.recipes.push(id);save()}}
 render()}
+function repair(){
+let i=run.broken
+if(!night||end||!q[11]||!i||q[i]||kg()+items[i][2]>26.001)return
+q[i]++;hit(11);note('修好'+items[i][0]);run.broken=0;render()
+}
 function bench(){
 let opt=items.map(([t],i)=>i>=5&&q[i]?'<option value="'+i+'">'+t+'</option>':'').join('')
 return '<details '+(workshop?'open':'')+'><summary>组合装备　'+run.built.length+' 件</summary>'+(q.slice(5).filter(Boolean).length>=2?'<select id="one">'+opt+'</select> ＋ <select id="two">'+opt.replace(/^(<option.*?<\/option>)<option /,'$1<option selected ')+'</select> '+btn('试一试','combine()'):'需要两件装备')+'<p>'+workshop+'</p>'+book()+'</details>'}
@@ -234,7 +248,7 @@ return id===2?!run.called&&day>=12&&pos>=8&&a[3]>=40&&has(2):!run.collapsed&&day
 function attempt(id){
 let air=id===2
 if(air)run.called=true;else run.collapsed=true
-let chance=Math.min(.95,(air?.32:.48)+a[3]*.003+a[4]*.0015+(a[0]>=50?.08:0)+(air?q[5]:q[10])*.08-(ill?.12:0))
+let chance=Math.min(.95,(air?.15:.22)+a[3]*.003+a[4]*.0015+(a[0]>=50?.08:0)+(air?q[5]:q[10])*.08-(ill?.12:0))
 if(Math.random()<chance)return true
 let title=air?'楼顶失守':'隧道坍塌'
 let story=air?'信标引来了尸群。你退回楼道，救援机已飞离城区。':'碎石堵住了检修口。你从通风井爬回原地。'
@@ -269,7 +283,7 @@ let fields=[
 ['出发时','余款 ¥'+run.money+' · '+run.weight+' kg'],
 ['使用最多',best?items[idx][0]+' ×'+best:'无'],
 ['未用过的采购品',unused?unused[0]+'（¥'+unused[1]+'）':'无'],
-['剩余负重空间',(30-kg()).toFixed(2)+' kg'],
+['剩余负重空间',(26-kg()).toFixed(2)+' kg'],
 ['最终状态',names.map((t,i)=>t+' '+a[i]).join('　')],
 ['本局组合',run.built.map(i=>recipes[i][2]).join('、')||'无'],
 ['称号',badges.join(' / ')],
@@ -291,7 +305,7 @@ function toolsBar(){return '<nav>'+['生存日志','生存手册'].map((t,i)=>'<
 function popup(i){
 let box=$('reader')
 $('readerTitle').textContent=i===2?'生存档案':i?'生存手册':'生存日志 · '+log.length
-$('readerText').innerHTML=i===2?records():i?broadcast()+'<hr><b>生存与急救</b><p>连续两夜水分为零、三夜饱腹为零或感染四夜未治都会致死。饥饿减半体力恢复，感染加剧饥渴。生命低于60时步行更累，精神低于30时冒险更难。第8夜起食水消耗逐渐增加。</p><b>撤离准备</b><p>空中救援和隧道突围各限一次，失败耗去当天。保持体力和精神，带撬棍守住楼顶或用手电照亮隧道。</p><b>装备组合</b><p>夜间可搭配两件装备，丢失组件后组合失效。试试把照明和通信设备放在一起。</p>'+book():'<div>'+(log.map(l=>'<p>'+escapeText(l)+'</p>').join('')||'还没有行动记录。')+'</div>'
+$('readerText').innerHTML=i===2?records():i?broadcast()+'<hr><b>生存与急救</b><p>连续两夜水分为零、三夜饱腹为零或感染四夜未治都会致死。饥饿减半体力恢复，感染加剧饥渴。生命低于60时步行更累，精神低于30时冒险更难。流血每夜损失8生命，持续三夜，急救包可止血。第8夜起食水消耗逐渐增加。工具箱可在第5段起修一次水泵，夜间可修复最近损坏的撬棍或手电。</p><b>撤离准备</b><p>空中救援和隧道突围各限一次，失败耗去当天。保持体力和精神，带撬棍守住楼顶或用手电照亮隧道。</p><b>装备组合</b><p>夜间可搭配两件装备，丢失组件后组合失效。试试把照明和通信设备放在一起。</p>'+book():'<div>'+(log.map(l=>'<p>'+escapeText(l)+'</p>').join('')||'还没有行动记录。')+'</div>'
 box.showModal();$('readerText').scrollTop=0}
 const medals={
 '命悬一线':['#ff8d79','M2 12H7L10 4L14 20L17 12H22M4 6Q8 0 12 6Q16 0 20 6'],
@@ -396,20 +410,28 @@ img.onerror=()=>{$('cardmsg').textContent='导出失败，请直接截图保存�
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card())}
 function summary(){return '<div class="poster">'+card()+'<div class="row">'+btn('保存图片','saveCard()',false,'cta')+btn('再来一局','replay()')+'</div><small id="cardmsg">'+(saved?'':'未能本地保存，请下载报告。')+'</small><details '+(run.summary.badges.length>6?'open':'')+'><summary>本局成就 '+run.summary.badges.length+' 枚 · 新获得 '+run.summary.fresh.length+' 枚</summary>'+run.summary.badges.map(n=>'<div class="medal got"><svg width="28" height="28">'+medalArt(n,2,2)+'</svg><div>'+n+'<br><small>'+awards.find(x=>x[0]===n)[2]+'</small></div><b>'+(run.summary.fresh.includes(n)?'新':'')+'</b></div>').join('')+'</details><details><summary>广播核实</summary>'+findings().map(t=>'<p>'+t+'</p>').join('')+'</details><details><summary>完整生存报告</summary>'+btn('下载文本','download(0)')+'<pre>'+escapeText(latest)+'</pre></details></div>'}
 let review=false,report=""
+function safePlan(){
+let n=danger.indexOf(e)
+if(n>=0&&n<4&&q[12])return ['用望远镜侦察','你提前看清了对方的藏身处，从小巷绕了过去。','需12 力-8']
+if(n===4&&q[13])return ['用指南针辨路','你沿着平行的旧路避开了断口。','需13 力-5']
+if(n===5&&q[11])return ['用工具箱打开消防通道','检修门打开了，你沿着防火梯下楼。','需11']
+if(n===10&&q[10])return ['用手电打信号','兄妹认出了光束，跟着你从侧门离开。','需10 心8']
+}
 function option(k){
+if(k===4)return safePlan()
 if(ambush()&&k>=2)return [k===2?'丢下半数补给搭车逃跑':'试着跟头目谈判','','']
 if(crisis())return [e[k?8:3],'','']
 if(k===2)return ['原地休整',pos===10?'你找了张空长椅，靠着背包歇了一阵。':'你退回安全处，等危险过去。','停 力30 心15']
 return e.slice(2+3*k,5+3*k)}
 function need(code){let m=code.match(/[需付](\d+)/);return m?Number(m[1]):-1}
 const ambush=()=>e===danger[0]
-function choices(){return (ambush()?[0,1,2,3]:crisis()?[0,1]:[0,1,2]).map(k=>{
+function choices(){return (ambush()?[0,1,2,3]:crisis()?[0,1]:[0,1,2]).concat(safePlan()?[4]:[]).map(k=>{
 let [label,,code]=option(k),i=need(code)
 return btn(label+(i<0?'':'（'+(code.includes('付')?'交出':'需')+items[i][0]+'）'),'act('+k+')',(ambush()&&k===2&&!q.slice(0,5).some(Boolean))||i>=0&&!q[i],'full')
 }).join('')}
 function act(k){
 if(review||night||end)return
-if(crisis()&&k>1&&!ambush())return
+if(k===4?!safePlan():crisis()&&k>1&&!ambush())return
 let [label,story,code]=resolveChoice(k),i=need(code)
 if(i>=0&&!q[i])return
 run.load=kg();run.count++;if(events.indexOf(e)>=48&&events.indexOf(e)<52)run.follow=true;if(scout(k)>=0)hit(scout(k))
@@ -439,12 +461,15 @@ walk=false;effort=0;changes.push('空包');change(4,-10)
 }}
 if(c==='付'){q[n]--;changes.push(items[n][0]+' −1')}
 if(c==='得')loot.push(n)
+if(c==='伤'){run.bleed=3;changes.push('流血')}
+if(c==='染'&&q[6]&&([2,8].includes(events.indexOf(e))||e===danger[6])&&Math.random()<.8){hit(6);changes.push('雨衣挡住污水');continue}
 if(c==='染'&&!ill){ill=1;changes.push('伤口感染')}
 if(c==='治'&&ill){ill=0;changes.push('感染解除')}
 if(c==='续')pending.push({day:day+2,id:n})
 }
 if(walk&&!code.includes('车')){
 if(a[0]<60){effort+=5;changes.push("负伤赶路")}
+if(q[13]&&!code.includes("快")&&pos<9&&Math.random()<.13){hit(13);code+=" 快";changes.push("指南针发现近路")}
 if(active(10)){effort+=q[13]?3:9;if(q[13])hit(13);changes.push(q[13]?'指南针缩短绕路':'断桥绕行')}
 if(active(8)&&!q[10]){effort+=6;changes.push('摸黑赶路')}
 }
@@ -457,6 +482,8 @@ if(a[0]>0&&walk){
 pos=Math.min(10,pos+(code.includes('快')?2:1))
 if(day===14&&gate()&&pos===10){pos=9;changes.push('北站已封关')}
 }
+if(q[11]&&pos>=5&&!run.pump&&a[0]>0){run.pump=true;hit(11);loot.push(0);changes.push('修复街边水泵')}
+if(q[11]&&q[8]&&pos>=7&&pos<10&&!run.dock&&a[0]>0){run.dock=true;hit(8);loot.push(0,1);changes.push('循船台指引找到码头物资')}
 if(active(6)&&loot.includes(3)){
 loot=loot.map(i=>i===3?4:i)
 story='医院断供，药箱里只剩能量饮料。'+(code.includes('血-')?'撤退时你也受了伤。':'')
@@ -470,7 +497,7 @@ if(taken<total)changes.push('超重，留下'+items[n][0]+' ×'+(total-taken))
 }
 let gear=crisis()?Number(e[2]):i
 if(!k&&[5,10,11].includes(gear)&&q[gear]&&Math.random()<(code.includes('血-')?.14:.035)){
- q[gear]--;changes.push(items[gear][0]+'损坏')
+ q[gear]--;if(gear!==11)run.broken=gear;changes.push(items[gear][0]+'损坏')
 }
 changes.unshift(pos>old?'前进 '+(pos-old)+' 段':old===10?'留在北站':'未前进')
 a.forEach((x,j)=>{let v=x-before[j];if(v)changes.push(names[j]+(v>0?' +':' −')+Math.abs(v))})
@@ -494,7 +521,7 @@ if(db.jobs.length===6&&!db.badges.includes('全员到齐'))db.badges.push('全�
 if(db.routes.length===4&&!db.badges.includes('末日生存专家'))db.badges.push('末日生存专家')
 if(db.recipes.length===5&&!db.badges.includes('拆装达人'))db.badges.push('拆装达人')
 function choose(i){window.scrollTo(0,0);if(!openJob(i))return;job=i;intro=false;items[1][3]='饱腹 +'+(i===2?43:35);items[3][3]='生命 +'+(i===1?55:35)+' · 清除感染';render()}
-function supplies(){let f=(90+q[1]*(job===2?43:35)+10*q[2])/38,w=(90+40*q[0])/(q[9]?31:43);return '<div class="row ration"><span>食物约 '+f.toFixed(1)+' 天</span><span>水约 '+w.toFixed(1)+' 天</span></div>'}
+function supplies(){let f=(90+q[1]*(job===2?43:35)+10*q[2])/35,w=(90+40*q[0])/(q[9]?28:36);return '<div class="row ration"><span>食物约 '+f.toFixed(1)+' 天</span><span>水约 '+w.toFixed(1)+' 天</span></div>'}
 let night=false,intro=true
 function sleep(){
 if(!night||end)return
@@ -509,10 +536,10 @@ if(weather()&&forecastId===1)hit(6)
 if(has(0)&&weather()&&forecastId===1)note('集雨器补水')
 let dry=run.dry,hungry=run.hungry,fever=ill&&run.fever
 let late=day<8?0:Math.ceil((day-7)/2)
-let loss=[0,38+late+(ill?3:0)+(cold?5:0),43+late-(q[9]?(active(3)?6:12):0)+(heat?7:0)+(ill?5:0)-(has(0)&&weather()&&forecastId===1?15:0),-(q[7]?23:7)+(wet?14:0)+(cold?12:0)+(dry?6:0)-(has(1)?4:0),20+(wet?4:0)]
+let loss=[0,35+late+(ill?3:0)+(cold?5:0),36+late-(q[9]?(active(3)?4:8):0)+(heat?7:0)+(ill?5:0)-(has(0)&&weather()&&forecastId===1?15:0),-(q[7]?23:7)+(wet?14:0)+(cold?12:0)+(dry?6:0)-(has(1)?4:0),20+(wet?4:0)]
 if(ill)note('感染加剧饥渴')
-if((hungry||a[1]<38)&&loss[3]<0)loss[3]=Math.ceil(loss[3]/2)
-if(hungry||dry||a[1]<38)note('虚弱，体力恢复减慢')
+if((hungry||a[1]<35)&&loss[3]<0)loss[3]=Math.ceil(loss[3]/2)
+if(hungry||dry||a[1]<35)note('虚弱，体力恢复减慢')
 for(let i=1;i<5;i++)change(i,-loss[i])
 run.fever=ill?run.fever+1:0
 run.dry=a[2]?0:dry+1;run.hungry=a[1]?0:hungry+1
@@ -521,6 +548,7 @@ function hurt(n,t){if(!a[0])return;note(t+' −'+Math.min(a[0],n)+' 生命');cha
 if(run.dry>=2)hurt(100,'连续两夜严重脱水')
 if(run.hungry>=3)hurt(100,'连续三夜饥饿')
 if(run.fever>=4)hurt(100,'感染失控')
+if(run.bleed){run.bleed--;hurt(8,'持续失血')}
 if(ill)hurt(12,'伤口感染')
 for(let i=1;i<5;i++)if(!a[i])hurt([0,24,36,20,19][i],names[i]+'耗尽')
 run.low=Math.min(run.low,a[0]);if(dry&&a[2])run.rehydrated=true;note('夜末 '+names.map((t,i)=>t+a[i]).join(' / '))
@@ -542,7 +570,7 @@ $('ui').innerHTML='<article><b>'+story[0]+'</b><h2>'+story[1]+'</h2>'+(page<2?'<
 if(!day){$('ui').innerHTML=shop();$('hero').innerHTML+='<div class="bulletin">'+broadcast()+'</div>';return}
 let [,d]=e,able=day>=12&&pos<10&&pos>=7&&q[8]&&q[11]&&q[1]
 let panel=review?report+btn('进入夜晚　→','enterNight()',false,'full cta'):night?
-'<div class="mealHint">'+(q.slice(0,5).some(Boolean)?'晚餐时间，点击下方物资进食、喝水或用药。':'今晚没有可用的补给。')+'</div><div class=food>'+items.slice(0,5).map(([t,,,h,path,c],i)=>btn('<svg aria-hidden="true" viewBox="0 0 80 80"><path d="'+path+'" fill="'+c+'" stroke="#161513" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/></svg><span>'+t+'</span><b>×'+q[i]+'</b>','use('+i+')',!q[i])).join('')+'</div>'+bench()+btn(day===14?'入睡并结算':'入睡　→','sleep()',false,'full cta'):
+'<div class="mealHint">'+(run.bleed?"🩸 流血中，使用急救包止血。":"")+(q.slice(0,5).some(Boolean)?'晚餐时间，点击下方物资进食、喝水或用药。':'今晚没有可用的补给。')+'</div><div class=food>'+items.slice(0,5).map(([t,,,h,path,c],i)=>btn('<svg aria-hidden="true" viewBox="0 0 80 80"><path d="'+path+'" fill="'+c+'" stroke="#161513" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/></svg><span>'+t+'</span><b>×'+q[i]+'</b>','use('+i+')',!q[i])).join('')+'</div>'+(run.broken&&q[11]?btn('修理'+items[run.broken][0]+(kg()+items[run.broken][2]>26.001?' · 超重':''),'repair()',kg()+items[run.broken][2]>26.001,'full'):'')+bench()+btn(day===14?'入睡并结算':'入睡　→','sleep()',false,'full cta'):
 street()+'<h2>'+d+'</h2><small>'+(crisis()?'突发事件':'选择今天的行动')+'</small>'+choices()+exits()+(pos===10?'':btn('码头撤离　·　第12天起，需 7～9 段、收音机、工具箱和罐头','boat()',!able,'full '+(able?'cta':'')))
 $('ui').innerHTML=toolsBar()+'<div><article>'+panel+'</article></div><aside>'+bar(gate()&&pos<10?(day===14?'北站 · 已封关':'北站 · 第13夜截止'):'北站 · 第 14 夜发车',pos,10,' 段')+'<small>'+(pos>=10?'已抵达，等待发车':14-day+(night||review?0:1)<10-pos?'常规路线时间不足':'距北站还有 '+(10-pos)+' 段')+'</small><hr><div class=row>身体状态<b>'+([ill?(run.fever?'感染 '+run.fever+' 夜':'伤口感染'):'',run.dry?'脱水 '+run.dry+' 夜':'',run.hungry?'饥饿 '+run.hungry+' 夜':''].filter(Boolean).join(' · ')||'稳定')+'</b></div><div class=stats>'+names.map((t,i)=>'<div>'+bar('<span class=metric>'+statusIcon(i)+t+'</span>',a[i])+'</div>').join('')+'</div><hr><small>背包 '+kg()+' kg　'+items.map(([t],i)=>q[i]?(i<5&&!night?t+'×'+q[i]:i>=5?t:''):'').filter(Boolean).join(' · ')+'</small></aside>'}
 // Original score: slowly shifting fifths, distant bells, a low pulse and filtered rain.

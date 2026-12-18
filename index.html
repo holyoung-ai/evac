@@ -30,7 +30,7 @@ body{--safe:max(11px,env(safe-area-inset-top));--foot:max(12px,env(safe-area-ins
 }
 @media(orientation:landscape) and (max-height:500px){body{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.play nav{right:max(18px,env(safe-area-inset-right))}}
 @media(min-width:1030px) and (max-height:900px){.buy .grid{max-height:calc(100dvh - 215px);overflow-y:auto;align-content:start}.buy .item svg{height:clamp(22px,calc(10vh - 52px),38px)}.buy .item{padding:6px}.buy .item .row:last-child{margin-top:4px}}
-#purchaseNotice{position:fixed;z-index:50;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);border-radius:8px;border:1px solid #ffb775;background:#38251c;color:#ffe3be;padding:10px 16px;box-shadow:0 6px 20px #0009;font-weight:bold;font-size:15px;pointer-events:none;text-align:center}.item button.limited{color:#d5a883;border-color:#84634b;background:#332922}</style>
+#purchaseNotice{position:fixed;z-index:50;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);border-radius:8px;border:1px solid #ffb775;background:#38251c;color:#ffe3be;padding:10px 16px;box-shadow:0 6px 20px #0009;font-weight:bold;font-size:15px;pointer-events:none;text-align:center}.item button.limited{color:#d5a883;border-color:#84634b;background:#332922}.medal{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;border-bottom:1px solid #ffffff17;padding:9px 0;text-align:left}.medal:not(.got) svg{filter:grayscale(1);opacity:.55}.medal.got{color:#ffbd73}.medal small{font-size:12px}.shelf h3{margin:16px 0 2px;color:#ecaf72}.shelf summary{color:#ffb878}.shelf{margin-block:14px}</style>
 <header><span><i>///</i> EVAC　撤离</span><small>北城　/　封锁区 07</small><button id="soundToggle" type="button" aria-label="声音">♫</button></header>
 <section><svg viewBox="0 0 1100 210" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#904b38"/><stop offset=".68" stop-color="#ffb360"/><stop offset="1" stop-color="#ffd894"/></linearGradient></defs><rect width="1100" height="210" fill="url(#sky)"/><circle cx="820" cy="95" r="66" fill="#ffe4a0"/><g id="city"></g>
 <g stroke="#171d1b" fill="none" stroke-width="2"><path d="M510 0Q690 210 977 44Q1100 95 1200 40M510 -15Q690 175 977 40L1100 68M977 8L930 210M977 8L1020 210M958 92L1009 171H940L995 92ZM941 45H1011M950 27H1002M968 45L987 27M986 45L969 27M725 45l7 4 9-7M768 62l5 2 7-5M750 33l6 3 6-6"/></g></svg><div id="hero"></div></section><main id="ui"></main><dialog id="reader" aria-labelledby="readerTitle" onclick="if(event.target===this)this.close()"><article><div class=row><strong id="readerTitle"></strong><button aria-label="关闭" onclick="$('reader').close()">×</button></div><div id="readerText"></div></article></dialog>
@@ -88,7 +88,7 @@ const danger=[["路障收费","两个人用铁链拦住巷口。其中一个盯�
 let pending=[],station=[],special=[],normal=[],dates=[],road=[],rail=[]
 function draw(pool){return pool.splice(Math.floor(Math.random()*pool.length),1)[0]}
 function start(){
-sound.fx('radio');run={known:db.recipes.length,pack:q.slice(),money:3000-cost(),weight:kg(),count:0,risk:0,help:0,used:q.map(()=>0),impact:[],built:[],fever:0,dry:0,hungry:0}
+sound.fx('radio');run={eaten:[0,0,0,0,0],bold:0,record:0,streak:0,heals:0,low:100,lost:[],known:db.recipes.length,pack:q.slice(),money:3000-cost(),weight:kg(),count:0,risk:0,help:0,used:q.map(()=>0),impact:[],built:[],fever:0,dry:0,hungry:0}
  day=1;pending=[];normal=events.slice(0,36);special=events.slice(36,48);station=events.slice(52)
  dates=[1,3,5,8,11];if(Math.random()<.5)dates.push(13)
  dates=dates.map(d=>d+Math.floor(Math.random()*2))
@@ -146,7 +146,7 @@ return [label,story+'突然响起的尸吼让你慌忙转移。',code+' 力-11 �
 return [label,story,code]
 }
 function change(i,n){a[i]=Math.max(0,Math.min(100,a[i]+n))}
-function use(i){if(!night||!q[i]||end||i>4)return;log[0]+=" · "+items[i][0];hit(i);q[i]--;change([2,1,4,0,3][i],[40,job===2?43:35,25,job===1?55:35,40][i]);if(i==2)change(1,10);if(i==3){ill=0;run.fever=0};render()}
+function use(i){if(!night||!q[i]||end||i>4)return;log[0]+=" · "+items[i][0];hit(i);run.eaten[i]++;if(i===3)run.heals++;q[i]--;change([2,1,4,0,3][i],[40,job===2?43:35,25,job===1?55:35,40][i]);if(i==2)change(1,10);if(i==3){ill=0;run.fever=0};render()}
 const key='evac.records.v2'
 let db={runs:0,wins:0,recipes:[],routes:[],history:[],badges:[]},saved=true
 try{let raw=localStorage.getItem(key);if(raw)db=JSON.parse(raw)}catch{saved=false}
@@ -194,12 +194,9 @@ let badges=[],unlocks=[]
 if(!db.runs)unlocks.push('职业 · 消防员','路线 · 维修隧道')
 if(!run.known&&db.recipes.length)unlocks.push('职业 · 通信员')
 if(!db.wins&&w)unlocks.push('职业 · 向导')
-if(w&&a[0]<=10)badges.push('命悬一线')
-if(w&&run.weight<=18)badges.push('轻装上阵')
-if(run.built.length>=2)badges.push('就地取材')
-if(run.help>=2)badges.push('守望相助')
-if(!run.used[3]&&w)badges.push('无需急救')
-if(run.risk>=5)badges.push('风暴中心')
+badges=awards.filter(x=>x[3](route)).map(x=>x[0])
+if(w&&!db.jobs.includes(job))db.jobs.push(job)
+badges.sort((x,y)=>Number(db.badges.includes(x))-Number(db.badges.includes(y))||Number(awards.findIndex(t=>t[0]===x)<8)-Number(awards.findIndex(t=>t[0]===y)<8))
 if(!badges.length)badges.push(w?'走出北城':'未完的旅途')
 let fresh=badges.filter(b=>!db.badges.includes(b))
 db.badges.push(...fresh);db.runs++;if(w){db.wins++;if(!db.routes.includes(route))db.routes.push(route)}
@@ -221,12 +218,12 @@ let turns=log.slice().reverse().map((l,i)=>[l,run.impact[i]||0,i]).sort((a,b)=>b
 let title='第 '+db.runs+' 局　'+(w?'撤离成功':a[0]?'撤离失败':'死亡')+' · '+route
 latest=[title,s,'',...fields.map(([t,v])=>t+'　'+v),'','关键转折',...turns,'','出发清单　'+inventory(run.pack),'剩余物资　'+inventory(q),'','完整日志',...log.slice().reverse()].join('\n')
 db.history.unshift(latest);db.history=db.history.slice(0,20);save()
-run.summary={title,fields,turns,route,badges};render();window.scrollTo(0,0)}
+run.summary={title,fields,turns,route,badges,fresh};render();window.scrollTo(0,0)}
 function escapeText(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function download(i){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+db.history[i]],{type:'text/plain;charset=utf-8'}));link.download='撤离-第'+(db.runs-i)+'局.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
 function replay(){forecastId=(forecastId+1+Math.floor(Math.random()*2))%3;page=1;intro=true;archive=false;reset();window.scrollTo(0,0)}
 function records(){
-return '<article><h2>生存档案</h2><b>'+db.runs+' 局　撤离 '+db.wins+' 次　路线 '+db.routes.length+'/4　配方 '+db.recipes.length+'/5</b><p>已走通的路线　'+escapeText(db.routes.join(' · ')||'暂无')+'</p><p>'+escapeText(db.badges.join(' · '))+'</p>'+book()+'<hr><small>最近 20 局 · '+(saved?'本浏览器保存':'仅本次打开有效，请下载报告')+'</small>'+db.history.map((r,i)=>'<details><summary>'+escapeText(r.split('\n')[0])+'</summary>'+btn('下载报告','download('+i+')')+'<pre>'+escapeText(r)+'</pre></details>').join('')+btn('返回','archive=false;render()',false,'full')+'</article>'}
+return '<article><h2>生存档案</h2><b>'+db.runs+' 局　撤离 '+db.wins+' 次　路线 '+db.routes.length+'/4　配方 '+db.recipes.length+'/5</b><p>已走通的路线　'+escapeText(db.routes.join(' · ')||'暂无')+'</p>'+awardShelf()+'<p>已撤离职业　'+db.jobs.map(i=>jobs[i][0]).join(' · ')+'</p>'+book()+'<hr><small>最近 20 局 · '+(saved?'本浏览器保存':'仅本次打开有效，请下载报告')+'</small>'+db.history.map((r,i)=>'<details><summary>'+escapeText(r.split('\n')[0])+'</summary>'+btn('下载报告','download('+i+')')+'<pre>'+escapeText(r)+'</pre></details>').join('')+btn('返回','archive=false;render()',false,'full')+'</article>'}
 function glyph(path,c='currentColor'){return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'}
 const colors=['#fb8374','#efb764','#7ec9f9','#bbd779','#c9a0e9']
 function statusIcon(i){return glyph(['M12 21 3 12C-2 4 8 0 12 7C16 0 26 4 21 12ZM5 12H9L11 9L13 15L15 12H19','M4 3V9Q7 14 10 9V3M7 3V21M19 21V3Q14 6 15 14H19','M12 2Q4 12 5 16A7 7 0 0 0 19 16Q20 12 12 2ZM9 15Q9 17 11 18','M14 2L4 14H11L10 22L20 9H13Z','M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12'][i],colors[i])}
@@ -245,6 +242,54 @@ const medals={
 '风暴中心':['#b9aeff','M13 2L4 14H11L10 22L20 9H13ZM3 7L6 4M21 16L18 20'],
 '走出北城':['#ffc566','M4 22V3H19L16 8L19 13H4M2 22H10'],
 '未完的旅途':['#8fc8ee','M3 11A9 9 0 1 1 6 19M3 4V11H10M12 7V13L16 15']}
+const awards=[
+['命悬一线','生还','生命值不超过 10 时成功撤离',()=>won&&a[0]<=10],
+['轻装上阵','生还','出发负重不超过 18 kg 并撤离',()=>won&&run.weight<=18],
+['就地取材','探索','一局组合至少两种装备',()=>run.built.length>=2],
+['守望相助','冒险','一局成功救助至少两次',()=>run.help>=2],
+['无需急救','生还','没使用过急救包就成功撤离',()=>won&&!run.heals],
+['风暴中心','冒险','一局遭遇至少五次突发事件',()=>run.risk>=5],
+['走出北城','生还','成功撤离，未获得其他本局称号',()=>false],
+['未完的旅途','遗憾','撤离失败，未获得其他本局称号',()=>false],
+['有钱没命花','遗憾','死亡时余款超过 1000 元',()=>!a[0]&&run.money>1000,'¥'],
+['远水解不了近渴','遗憾','包里还有水，却因缺水死亡',r=>!a[0]&&q[0]&&/脱水|水分/.test(r),'水'],
+['人走罐头还在','遗憾','死亡时剩下至少 5 个肉罐头',()=>!a[0]&&q[1]>=5,'罐'],
+['死要面子活受罪','遗憾','负重超过 28 kg 时因体力透支死亡',r=>!a[0]&&run.load>28&&/透支|体力耗尽/.test(r),'重'],
+['差一步到家','遗憾','第 14 夜活着错过列车，只差一段路',()=>!won&&a[0]&&day===14&&pos===9,'站'],
+['医者不能自医','遗憾','急诊护士因感染死亡',r=>!a[0]&&job===1&&/感染/.test(r),'✚'],
+['末日仓鼠','生还','撤离时仍背着至少 20 kg 物资',()=>won&&kg()>=20,'箱'],
+['方向感极差','遗憾','带着指南针出发却没能撤离',()=>!won&&run.pack[13],'北'],
+['好人有好报','冒险','救助至少三次并成功撤离',()=>won&&run.help>=3,'♥'],
+['苟到最后','冒险','所有突发事件均选保守方案并撤离',()=>won&&run.risk>0&&!run.bold,'盾'],
+['赌命大师','冒险','连续四次突发事件都冒险成功',()=>run.record>=4,'⚄'],
+['出师未捷','遗憾','前三天内死亡',()=>!a[0]&&day<=3,'Ⅲ'],
+['尊贵的VIP','路线','搭乘直升机撤离',r=>won&&r==='空中救援','翼'],
+['末日生存专家','路线','累计走通全部四条撤离路线',r=>won&&new Set([...db.routes,r]).size===4&&!db.routes.includes(r),'★'],
+['逆流而上','路线','乘渡船离开北城',r=>won&&r==='渡船撤离','舟'],
+['另辟蹊径','路线','通过维修隧道撤离',r=>won&&r==='维修隧道','轨'],
+['赶上末班车','路线','第 14 天刚好抵达北站并乘车离开',r=>won&&r==='北站列车'&&run.arrived===14,'钟'],
+['候车室常客','路线','第 10 天或更早到站并等到发车',r=>won&&r==='北站列车'&&run.arrived&&run.arrived<=10,'票'],
+['全员到齐','路线','累计用六种职业各成功撤离一次',()=>won&&db.jobs.length===5&&!db.jobs.includes(job),'六'],
+['拆装达人','探索','累计发现全部五种装备组合',()=>run.known<5&&db.recipes.length===5,'⚙'],
+['精打细算','探索','出发时刚好花光 3000 元',()=>run.money===0,'¥'],
+['负重极限','探索','出发时刚好装满 30 kg',()=>run.weight===30,'满'],
+['巧克力自由','探索','一局吃掉至少四块巧克力',()=>run.eaten[2]>=4,'甜'],
+['一滴不剩','生还','缺水一夜后恢复水分并成功撤离',()=>won&&run.rehydrated,'滴'],
+['绝处逢生','生还','生命值一度不超过 10，撤离时恢复到 40 以上',()=>won&&run.low<=10&&a[0]>=40,'↑'],
+['失而复得','探索','丢失补给后又获得同类补给',()=>run.recovered,'↺'],
+['有来有往','冒险','触发并完成一次救助后续事件',()=>run.follow,'握'],
+['毫发无伤','生还','生命值从未下降并成功撤离',()=>won&&run.low===100,'◇']]
+db.jobs??=[]
+for(let [name,,,test,mark] of awards)if(!medals[name])medals[name]=[['#ffc86d','#93d8bb','#abbbfc','#ef9e8f','#99cdf0'][['路线','生还','冒险','遗憾','探索'].indexOf(awards.find(x=>x[0]===name)[1])],'M12 1L22 7V17L12 23L2 17V7Z',mark]
+function medalArt(name,x,y){
+let [color,path,mark]=medals[name]
+return '<g transform="translate('+x+' '+y+')"><path fill="none" stroke="'+color+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="'+path+'"/>'+(mark?'<text x="12" y="16.2" fill="'+color+'" font-size="11.5" text-anchor="middle" font-weight="700">'+mark+'</text>':'')+'</g>'}
+function awardShelf(){
+return '<details class="shelf"><summary>成就图鉴　'+db.badges.length+' / '+awards.length+'</summary>'+['路线','生还','冒险','探索','遗憾'].map(cat=>{
+let list=awards.filter(x=>x[1]===cat)
+return '<h3>'+cat+'　'+list.filter(x=>db.badges.includes(x[0])).length+' / '+list.length+'</h3>'+list.map(([name,,hint])=>'<div class="medal '+(db.badges.includes(name)?'got':'')+'"><svg width="28" height="28" viewBox="0 0 28 28">'+medalArt(name,2,2)+'</svg><div>'+name+'<br><small>'+hint+'</small></div><small>'+(db.badges.includes(name)?'已获得':'未获得')+'</small></div>').join('')
+}).join('')+'</details>'}
+
 function quip(route){
 if(!won){
 if(a[0])return pos===9?'就差一段路。下次不在站外研究地图了。':'列车准点发车。你对准点有了新的看法。'
@@ -275,13 +320,13 @@ let stamp=won?'已放行':a[0]?'已误车':'已结案'
 let code=String(db.runs).padStart(4,'0')
 let stripe=''
 for(let x=263,i=0;x<376;i++){let w=[1,3,2,1,4,1,2][(i+day)%7];stripe+='<rect x="'+x+'" y="507" width="'+w+'" height="22"/>';x+=w+1+(i+db.runs)%3}
-let medalsSvg=badges.map((name,i)=>{
+let medalsSvg=badges.slice(0,6).map((name,i)=>{
 let [color,path]=medals[name],x=20+i%3*122,y=badges.length>3?409+36*Math.floor(i/3):425
-return '<g transform="translate('+x+' '+y+')"><rect width="114" height="32" rx="6" fill="'+color+'" fill-opacity=".09" stroke="'+color+'" stroke-opacity=".4"/><path transform="translate(7 5) scale(.9)" fill="none" stroke="'+color+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="'+path+'"/>'+tx(35,21,14,name,color,700)+'</g>'}).join('')
+return '<g transform="translate('+x+' '+y+')"><rect width="114" height="32" rx="6" fill="'+color+'" fill-opacity=".09" stroke="'+color+'" stroke-opacity=".4"/>'+medalArt(name,4,4)+tx(31,21,name.length>5?11.3:13,name,color,700)+'</g>'}).join('')
 return '<svg id="souvenir" xmlns="http://www.w3.org/2000/svg" width="400" height="560" viewBox="0 0 400 560" font-family="Microsoft YaHei, PingFang SC, sans-serif"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#191c1a" stop-opacity="0"/><stop offset="1" stop-color="#191c1a"/></linearGradient></defs><rect width="400" height="560" fill="#191c1a"/><svg width="400" height="153" viewBox="540 0 550 210" preserveAspectRatio="xMidYMid slice">'+scene.replaceAll('sky','ticketSky').replace('id="city"','id="ticketCity"')+'</svg><rect width="400" y="89" height="65" fill="url(#shade)"/><rect x="18" y="16" width="135" height="29" rx="3" fill="#1b1e1b"/>'+tx(28,36,14,'///  撤离   EVAC',accent,800)+tx(378,35,13,'NC  /  '+code,ink,800,'end')+tx(21,174,37,won?'撤离成功':a[0]?'错过撤离':'未能生还','#fff1da',800)+tx(23,202,15,route+'  ·  '+jobs[job][0]+'  ·  '+news[forecastId][0])+
 '<g transform="translate(337 156) rotate(-13)" fill="none" stroke="'+accent+'"><circle r="40" stroke-width="2"/><circle r="35" stroke-dasharray="2 3"/><path d="M-27 -13H27M-27 13H27"/><g stroke="none">'+tx(0,-18,9,'N O R T H',accent,700,'middle')+tx(0,7,17,stamp,accent,800,'middle')+tx(0,25,9,'DAY '+day,accent,700,'middle')+'</g></g>'+
 '<path d="M22 219H378M22 299H378M109 235V282M200 235V282M291 235V282" stroke="#474941"/>'+[day+'天',pos+'/10',run.risk+'次',run.help+'人'].map((v,i)=>tx(64+91*i,255,22,v,accent,700,'middle')+tx(64+91*i,279,12,['生存时间','前进路段','突发事件','成功救助'][i],'#c1c2b7',500,'middle')).join('')+
-tx(22,328,12,'关键转折    /    FIELD LOG',accent,700)+tx(22,354,15,moment||route,'#fff3d9',600)+tx(22,393,12,'本局成就    /    BADGES    '+String(badges.length).padStart(2,'0'),accent,700)+medalsSvg+
+tx(22,328,12,'关键转折    /    FIELD LOG',accent,700)+tx(22,354,15,moment||route,'#fff3d9',600)+tx(22,393,12,'本局成就    /    BADGES    '+String(badges.length).padStart(2,'0')+(badges.length>6?'    ·    展示前 6 枚':''),accent,700)+medalsSvg+
 '<rect y="490" width="400" height="70" fill="'+paper+'"/><path stroke="#9c8b72" stroke-width="2" stroke-dasharray="4 4" d="M0 490H400"/><g fill="#121110"><circle cy="490" r="9"/><circle cx="400" cy="490" r="9"/></g><g fill="'+ink+'">'+stripe+'</g>'+tx(20,515,11,'北城撤离处   /   值班员批注',ink,700)+tx(20,544,14,quip(route),ink,700)+'</svg>'}
 function saveCard(){
 let img=new Image()
@@ -289,7 +334,7 @@ img.onload=()=>{let c=document.createElement('canvas');c.width=1200;c.height=168
 let link=document.createElement('a');link.download='撤离-第'+db.runs+'局.png';link.href=c.toDataURL('image/png');link.click()}
 img.onerror=()=>{$('cardmsg').textContent='导出失败，请直接截图保存。'}
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card())}
-function summary(){return '<div class="poster">'+card()+'<div class="row">'+btn('保存图片','saveCard()',false,'cta')+btn('生存档案','archive=true;render()')+btn('再来一局','replay()')+'</div><small id="cardmsg">'+(saved?'':'未能本地保存，请下载报告。')+'</small><details><summary>完整生存报告</summary>'+btn('下载文本','download(0)')+'<pre>'+escapeText(latest)+'</pre></details></div>'}
+function summary(){return '<div class="poster">'+card()+'<div class="row">'+btn('保存图片','saveCard()',false,'cta')+btn('生存档案','archive=true;render()')+btn('再来一局','replay()')+'</div><small id="cardmsg">'+(saved?'':'未能本地保存，请下载报告。')+'</small><details '+(run.summary.badges.length>6?'open':'')+'><summary>本局成就 '+run.summary.badges.length+' 枚 · 新获得 '+run.summary.fresh.length+' 枚</summary>'+run.summary.badges.map(n=>'<div class="medal got"><svg width="28" height="28">'+medalArt(n,2,2)+'</svg><div>'+n+'<br><small>'+awards.find(x=>x[0]===n)[2]+'</small></div><b>'+(run.summary.fresh.includes(n)?'新':'')+'</b></div>').join('')+'</details><details><summary>完整生存报告</summary>'+btn('下载文本','download(0)')+'<pre>'+escapeText(latest)+'</pre></details></div>'}
 let review=false,report=""
 function option(k){
 if(crisis())return [e[k?8:3],'','']
@@ -305,9 +350,9 @@ if(review||night||end)return
 if(crisis()&&k>1)return
 let [label,story,code]=resolveChoice(k),i=need(code)
 if(i>=0&&!q[i])return
-run.count++;if(scout(k)>=0)hit(scout(k))
+run.load=kg();run.count++;if(events.indexOf(e)>=48&&events.indexOf(e)<52)run.follow=true;if(scout(k)>=0)hit(scout(k))
 if(crisis()){
-run.risk++
+run.risk++;if(!k)run.bold++;run.streak=!k&&story===e[5]?run.streak+1:0;run.record=Math.max(run.streak,run.record)
 if(!k&&story===e[5]&&[2,3,5,6,7,8,9,10,11,13,15].includes(danger.indexOf(e)))run.help++
 let tool=Number(e[2]);if(q[tool])hit(tool)
 }else if(!k&&[36,37,38,39].includes(events.indexOf(e)))run.help++
@@ -321,7 +366,7 @@ else if(idx>=0)change(idx,n)
 if(c==='丢'){
 let pool=q.flatMap((v,j)=>j<5&&v?[j]:[])
 if(!pool.length)pool=q.flatMap((v,j)=>v?[j]:[])
-if(pool.length){let lost=draw(pool);q[lost]--;changes.push(items[lost][0]+' −1')}
+if(pool.length){let lost=draw(pool);run.lost.push(lost);q[lost]--;changes.push(items[lost][0]+' −1')}
 else if(!changes.includes('空包')){
 story=old===10?'你已没东西可丢，只好躲进角落等混乱过去。':'背包空空，你只得退回藏身处，等危险过去。'
 walk=false;effort=0;changes.push('空包');change(4,-10)
@@ -340,11 +385,13 @@ if(a[0]>0&&walk)pos=Math.min(10,pos+(code.includes('快')?2:1))
 for(let n of new Set(loot)){
 let taken=0,total=loot.filter(x=>x===n).length
 while(taken<total&&kg()+items[n][2]<=30.001){q[n]++;taken++}
-if(taken)changes.push(items[n][0]+' +'+taken)
+if(taken&&run.lost.includes(n))run.recovered=true;if(taken)changes.push(items[n][0]+' +'+taken)
 if(taken<total)changes.push('超重，留下'+items[n][0]+' ×'+(total-taken))
 }
 changes.unshift(pos>old?'前进 '+(pos-old)+' 段':old===10?'留在北站':'未前进')
 a.forEach((x,j)=>{let v=x-before[j];if(v)changes.push(names[j]+(v>0?' +':' −')+Math.abs(v))})
+if(pos===10&&!run.arrived)run.arrived=day
+run.low=Math.min(run.low,a[0])
 run.impact.push(Math.max(0,before[0]-a[0])*2+((pos-old)>1?36:0)+(crisis()?15:0)+(code.includes('续')?30:0)+(code.includes('染')?32:0)+(code.includes('丢')?15:0)+(!a[0]?200:0))
 sound.outcome(label+story);let result=changes.join(' · ')
 report='<b>'+label+'</b><div class="story">'+story+'</div><small>'+result+'</small>'
@@ -355,6 +402,13 @@ function enterNight(){if(!review||end)return;review=false;night=true;sound.fx('n
 let page=0,job=0
 const jobs=[['搬运工','负重超过 23 kg 时照常赶路','仓库的门一关，我就知道该从哪儿出去。'],['急诊护士','急救包恢复 55 生命','医院停电后，我缝完了最后一针。'],['食堂师傅','每罐肉多恢复 8 饱腹','昨天还有两百人排队吃早饭。']]
 jobs.push(['消防员','在突发事件中更擅长冒险','那条绳子，我还想再抛出去一次。'],['通信员','携带收音机时更容易应对事件','信号再微弱，我也能听见。'],['向导','每次步行少消耗 3 体力','我记得那些被封死的小路。'])
+for(let reportText of db.history){
+if(!reportText.split('\n')[0].includes('撤离成功'))continue
+let z=jobs.findIndex(([t])=>reportText.includes('身份与天气　'+t+' ·'))
+if(z>=0&&!db.jobs.includes(z))db.jobs.push(z)}
+if(db.jobs.length===6&&!db.badges.includes('全员到齐'))db.badges.push('全员到齐')
+if(db.routes.length===4&&!db.badges.includes('末日生存专家'))db.badges.push('末日生存专家')
+if(db.recipes.length===5&&!db.badges.includes('拆装达人'))db.badges.push('拆装达人')
 function choose(i){window.scrollTo(0,0);if(!openJob(i))return;job=i;intro=false;items[1][3]='饱腹 +'+(i===2?43:35);items[3][3]='生命 +'+(i===1?55:35)+' · 清除感染';render()}
 function supplies(){let f=(90+q[1]*(job===2?43:35)+10*q[2])/38,w=(90+40*q[0])/(q[9]?23:43);return '<div class="row ration"><span>食物约 '+f.toFixed(1)+' 天</span><span>水约 '+w.toFixed(1)+' 天</span></div>'}
 let night=false,intro=true
@@ -383,7 +437,7 @@ if(run.hungry>=3)hurt(100,'连续三夜饥饿')
 if(run.fever>=4)hurt(100,'感染失控')
 if(ill)hurt(12,'伤口感染')
 for(let i=1;i<5;i++)if(!a[i])hurt([0,24,36,20,19][i],names[i]+'耗尽')
-note('夜末 '+names.map((t,i)=>t+a[i]).join(' / '))
+run.low=Math.min(run.low,a[0]);if(dry&&a[2])run.rehydrated=true;note('夜末 '+names.map((t,i)=>t+a[i]).join(' / '))
 if(cause||!a[1]||!a[2]||ill)run.impact[run.impact.length-1]+=cause?150:28
 night=false
 if(!a[0])return finish('第 '+day+' 夜，你没能醒来。死因是'+cause+'。',false,cause)

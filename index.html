@@ -94,6 +94,12 @@ sound.fx('radio');run={eaten:[0,0,0,0,0],bold:0,record:0,streak:0,heals:0,low:10
  dates=dates.map(d=>d+Math.floor(Math.random()*2))
  for(let b of brief)if(b.truth!==2){if(b.id===4)dates[1]=7-b.from;if(b.id===5)dates[2]=b.from}
  let extra=[1,2,7,8,9,10,11,12,13,14].filter(d=>!dates.includes(d));let count=6+Math.floor(Math.random()*3);if(count===6)dates.pop();if(count===8)dates.push(draw(extra));dates.sort((a,b)=>a-b)
+ run.threats={}
+ let pool=threats.slice()
+ for(let span of [[7,8],[9,10],[11,12,13]]){
+ let free=span.filter(d=>!dates.includes(d))
+ run.threats[draw(free.length?free:span)]=draw(pool)
+ }
  rail=danger.slice(12);road=[]
  let groups=[0,4,8].map(n=>danger.slice(n,n+4))
  for(let z=0;z<3;z++){let order=groups.slice();while(order.length)road.push(draw(draw(order)))}
@@ -105,13 +111,25 @@ let due=pending.findIndex(x=>x.day<=day)
 if(!rail.length)rail=danger.slice(12)
 if(!station.length)station=events.slice(52)
 if(active(4))e=horde
+else if(run.threats[day])e=run.threats[day]
 else if(dates.includes(day))e=pos>=10?(active(5)?rail.splice(rail.indexOf(danger[12]),1)[0]:draw(rail)):road.shift()
 else if(pos>=10)e=draw(station)
 else if(due>=0)e=events[48+pending.splice(due,1)[0].id]
 else if(special.length&&normal.length<=36-2*(12-special.length))e=draw(special)
 else e=draw(normal)
 sound.scene();render();window.scrollTo(0,0)}
-function crisis(){return danger.includes(e)}
+const threats=[
+ ['尸群围城','卷闸门被撞得向内鼓起。有人指着楼下的救护车，警笛的开关还亮着。','5','冲下去拉响警笛','尸群追着警笛涌向街角。你从车里拎出一个药箱。','得3 心10 力-14','回身时慢了一步，铁皮划开大腿。尸群一直追到天黑。','血-24 伤 力-12 停 露','退进通风井','你在黑暗里爬了很久，终于听见了人声。','力-17 心-12','背包卡住了。你割断侧袋才爬出通风井。','丢 心-16 力-16'],
+ ['幸存者背叛','昨晚替你守夜的人正翻过围栏。你认出了他手里那只补给袋。','12','追上去夺回补给','你截住了他。除了自己的东西，你还找回了大家丢失的口粮。','得1 力-16','围栏后还有两个人。你挨了一棍，眼睁睁看着他们带走补给。','丢 血-20 心-12 疑','留下清点背包','你保住了背包，但没法再安心睡觉。','丢 疑','你翻出两只空袋子，今晚只能自己守夜了。','丢 丢 疑'],
+ ['安全屋失守','守门人倒在血泊里。门栓已经断了，隔壁储藏室传来指甲刮门的声音。','11','顶住门，抢救物资','大家用柜子堵住门口。你分到一瓶水和一罐肉。','得0 得1 力-18','柜子翻倒，碎玻璃扎进手掌。你翻窗逃到了街上。','血-18 伤 停 露','带上背包走消防梯','你保住了物资，今晚只能在屋顶过夜。','露 力-10','你滑下最后几级楼梯，背包撞开了。今晚只能露宿。','露 丢 血-9']
+]
+const threat=()=>threats.includes(e)
+function crisis(){return danger.includes(e)||threat()}
+function faceThreat(k,roll,chance){
+ let success=roll<Math.max(.1,chance-(k?.05:.03)-(run.bleed?.09:0))
+ let ix=(k?9:4)+(success?0:2)
+ return [e[k?8:3],e[ix],e[ix+1]]
+}
 function scout(k){
 if(k===2)return -1
 if(['天桥塌方','假巡逻队','被围的巴士'].includes(e[0]))return 12
@@ -121,7 +139,7 @@ function odds(k){
 let tool=crisis()?Number(e[2]):need(option(0)[2])
 let fitness=(a[0]*.22+a[1]*.12+a[2]*.16+a[3]*.3+a[4]*.2-60)/220
 let support=(active(8)&&!q[10]?-.1:0)+(q[scout(k)]?.07:0)+(job===3&&crisis()&&k===0?.09:0)+(job===4&&q[8]?.07:0)+(tool>=0&&q[tool]?0.14:0)+(q[10]&&tool!==10?.025:0)+(q[7]&&k===2?.09:0)
-return Math.max(.14,Math.min(.91,(crisis()?(k===0?.37:.76):.55)+fitness+support+(crisis()&&danger.indexOf(e)<4&&q[5]&&!k?.13:0)-(crisis()&&!k&&a[0]<40?.22:0)-(a[4]<30&&k===0?.13:0)-(ill?.12:0)-(kg()>23&&job!==0?.05:0)))
+return Math.max(.14,Math.min(.91,(crisis()?(k===0?.37:.76):.55)+fitness+support+(danger.indexOf(e)>=0&&danger.indexOf(e)<4&&q[5]&&!k?.13:0)-(crisis()&&!k&&a[0]<40?.22:0)-(a[4]<30&&k===0?.13:0)-(ill?.12:0)-(kg()>23&&job!==0?.05:0)))
 }
 function resolveChoice(k){
 let roll=Math.random(),chance=odds(k)
@@ -130,6 +148,7 @@ if(crisis()){
 if(ambush()&&k===2)return [option(k)[0],'趁他们低头捡东西，你挤上了一辆货车。','快 车 丢半']
 if(ambush()&&k===3)return roll<odds(0)?[option(k)[0],'你指向远处逼近的尸群。头目犹豫了一下，挥手放行。','心-8']:[option(k)[0],'头目嫌你拖延时间，一拳打倒了你，搜走了两件东西。','血-14 丢 丢 停']
 if(k===4)return safePlan()
+if(threat())return faceThreat(k,roll,chance)
 if(!k&&danger.indexOf(e)<4&&q[5]&&roll<Math.min(.15,chance))return [e[3],'你用撬棍打落了对方的武器，趁乱带走一瓶水。','得0 心8']
 if(k===1&&roll>=chance*.81&&roll<chance*.81+.21&&pos<10)return [e[8],'你躲到天黑才敢出来，背包还在，今天没能赶路。','停 力15 心6']
 if(k===1&&roll<chance*.81){
@@ -305,7 +324,7 @@ function toolsBar(){return '<nav>'+['生存日志','生存手册'].map((t,i)=>'<
 function popup(i){
 let box=$('reader')
 $('readerTitle').textContent=i===2?'生存档案':i?'生存手册':'生存日志 · '+log.length
-$('readerText').innerHTML=i===2?records():i?broadcast()+'<hr><b>生存与急救</b><p>连续两夜水分为零、三夜饱腹为零或感染四夜未治都会致死。饥饿减半体力恢复，感染加剧饥渴。生命低于60时步行更累，精神低于30时冒险更难。流血每夜损失8生命，持续三夜，急救包可止血。第8夜起食水消耗逐渐增加。工具箱可在第5段起修一次水泵，夜间可修复最近损坏的撬棍或手电。</p><b>撤离准备</b><p>空中救援和隧道突围各限一次，失败耗去当天。保持体力和精神，带撬棍守住楼顶或用手电照亮隧道。</p><b>装备组合</b><p>夜间可搭配两件装备，丢失组件后组合失效。试试把照明和通信设备放在一起。</p>'+book():'<div>'+(log.map(l=>'<p>'+escapeText(l)+'</p>').join('')||'还没有行动记录。')+'</div>'
+$('readerText').innerHTML=i===2?records():i?broadcast()+'<hr><b>生存与急救</b><p>连续两夜水分为零、三夜饱腹为零或感染四夜未治都会致死。饥饿减半体力恢复，感染加剧饥渴。生命低于60时步行更累，精神低于30时冒险更难。露宿会影响当晚体力和精神，睡袋能减轻影响。独自守夜会连续两晚消耗体力和精神。流血每夜损失8生命，持续三夜，急救包可止血。第8夜起食水消耗逐渐增加。工具箱可在第5段起修一次水泵，夜间可修复最近损坏的撬棍或手电。</p><b>撤离准备</b><p>空中救援和隧道突围各限一次，失败耗去当天。保持体力和精神，带撬棍守住楼顶或用手电照亮隧道。</p><b>装备组合</b><p>夜间可搭配两件装备，丢失组件后组合失效。试试把照明和通信设备放在一起。</p>'+book():'<div>'+(log.map(l=>'<p>'+escapeText(l)+'</p>').join('')||'还没有行动记录。')+'</div>'
 box.showModal();$('readerText').scrollTop=0}
 const medals={
 '命悬一线':['#ff8d79','M2 12H7L10 4L14 20L17 12H22M4 6Q8 0 12 6Q16 0 20 6'],
@@ -411,6 +430,10 @@ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card())}
 function summary(){return '<div class="poster">'+card()+'<div class="row">'+btn('保存图片','saveCard()',false,'cta')+btn('再来一局','replay()')+'</div><small id="cardmsg">'+(saved?'':'未能本地保存，请下载报告。')+'</small><details '+(run.summary.badges.length>6?'open':'')+'><summary>本局成就 '+run.summary.badges.length+' 枚 · 新获得 '+run.summary.fresh.length+' 枚</summary>'+run.summary.badges.map(n=>'<div class="medal got"><svg width="28" height="28">'+medalArt(n,2,2)+'</svg><div>'+n+'<br><small>'+awards.find(x=>x[0]===n)[2]+'</small></div><b>'+(run.summary.fresh.includes(n)?'新':'')+'</b></div>').join('')+'</details><details><summary>广播核实</summary>'+findings().map(t=>'<p>'+t+'</p>').join('')+'</details><details><summary>完整生存报告</summary>'+btn('下载文本','download(0)')+'<pre>'+escapeText(latest)+'</pre></details></div>'}
 let review=false,report=""
 function safePlan(){
+if(e===threats[0]&&q[10])return ['用灯光把尸群引向空楼','你把光束投向对面的玻璃幕墙，趁尸群转向时撤走。','需10 力-14 心-8']
+if(e===threats[1]&&q[12])return ['观察接头地点','镜头里闪过一把刀。你等他们离开，才从藏匿点取回补给。','需12 停 心-5']
+if(e===threats[2]&&q[11])return ['拆下铁架加固侧门','你封住侧门，给大家争取了转移到隔壁楼的时间。','需11 力-20']
+
 let n=danger.indexOf(e)
 if(n>=0&&n<4&&q[12])return ['用望远镜侦察','你提前看清了对方的藏身处，从小巷绕了过去。','需12 力-8']
 if(n===4&&q[13])return ['用指南针辨路','你沿着平行的旧路避开了断口。','需13 力-5']
@@ -438,7 +461,7 @@ run.load=kg();run.count++;if(events.indexOf(e)>=48&&events.indexOf(e)<52)run.fol
 if(crisis()){
 run.risk++;if(!k)run.bold++;run.streak=!k&&story===e[5]?run.streak+1:0;run.record=Math.max(run.streak,run.record)
 if(!k&&story===e[5]&&[2,3,5,6,7,8,9,10,11,13,15].includes(danger.indexOf(e)))run.help++
-let tool=Number(e[2]);if(q[tool])hit(tool)
+let tool=Number(e[2]);if(k!==4&&q[tool])hit(tool)
 }else if(!k&&[36,37,38,39].includes(events.indexOf(e)))run.help++
 if(i>=0&&i!==10)hit(i);if(q[10]&&(!crisis()||Number(e[2])!==10))hit(10);if(job===4&&q[8]&&i!==8&&(!crisis()||Number(e[2])!==8))hit(8)
 let before=a.slice(),old=pos,changes=[],loot=[],walk=pos<10&&!code.includes('停'),effort=walk&&!code.includes('车')?(job!==0&&kg()>23?33:23):0
@@ -461,6 +484,8 @@ walk=false;effort=0;changes.push('空包');change(4,-10)
 }}
 if(c==='付'){q[n]--;changes.push(items[n][0]+' −1')}
 if(c==='得')loot.push(n)
+if(c==='露'){run.exposed=true;changes.push('今晚露宿')}
+if(c==='疑'){run.watch=2;changes.push('连续两夜独自守夜')}
 if(c==='伤'){run.bleed=3;changes.push('流血')}
 if(c==='染'&&q[6]&&([2,8].includes(events.indexOf(e))||e===danger[6])&&Math.random()<.8){hit(6);changes.push('雨衣挡住污水');continue}
 if(c==='染'&&!ill){ill=1;changes.push('伤口感染')}
@@ -537,6 +562,10 @@ if(has(0)&&weather()&&forecastId===1)note('集雨器补水')
 let dry=run.dry,hungry=run.hungry,fever=ill&&run.fever
 let late=day<8?0:Math.ceil((day-7)/2)
 let loss=[0,35+late+(ill?3:0)+(cold?5:0),36+late-(q[9]?(active(3)?4:8):0)+(heat?7:0)+(ill?5:0)-(has(0)&&weather()&&forecastId===1?15:0),-(q[7]?23:7)+(wet?14:0)+(cold?12:0)+(dry?6:0)-(has(1)?4:0),20+(wet?4:0)]
+if(run.exposed){
+loss[3]+=q[7]?4:16;loss[4]+=q[7]?3:9;run.exposed=false;note(q[7]?'睡袋挡住了夜风':'露宿受凉')
+}
+if(run.watch){loss[3]+=8;loss[4]+=7;run.watch--;note('独自守夜')}
 if(ill)note('感染加剧饥渴')
 if((hungry||a[1]<35)&&loss[3]<0)loss[3]=Math.ceil(loss[3]/2)
 if(hungry||dry||a[1]<35)note('虚弱，体力恢复减慢')
